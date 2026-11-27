@@ -1,9 +1,23 @@
+import type { CreditsRollWork } from "@/types/creditsRoll";
 import type { NotificationListItem } from "@/types/notification";
+import type { SchoolListItem } from "@/types/school";
 import type { PublicWorkWatch } from "@/types/watch";
 import type { CatalogFeedItem, PromoFeedItem, WatchProgressItem, WorkSection } from "@/types/work";
 import { apiFetch } from "~/lib/api";
 
 /** Same endpoints the website uses (src/lib/clientFeedLoaders.ts, src/hooks/*). */
+
+/** Published works and their confirmed credits, for the credits roll (website home and /credits). */
+export async function loadCreditsRoll(): Promise<CreditsRollWork[]> {
+  const data = await apiFetch<{ works?: CreditsRollWork[] }>("/api/feed/credits-roll");
+  return data.works ?? [];
+}
+
+/** The top schools, as the website's "Schools Across OONA" row. */
+export async function loadTopSchools(limit = 6): Promise<SchoolListItem[]> {
+  const data = await apiFetch<{ schools?: SchoolListItem[] }>(`/api/schools?limit=${limit}`);
+  return data.schools ?? [];
+}
 
 export async function loadCatalog(section: WorkSection, limit = 24): Promise<CatalogFeedItem[]> {
   const data = await apiFetch<{ items?: CatalogFeedItem[] }>(`/api/feed/works?section=${section}&limit=${limit}`);

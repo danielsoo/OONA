@@ -1,6 +1,7 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import type { SchoolListItem } from "@/types/school";
 import type { PromoFeedItem } from "@/types/work";
 import { Avatar, SectionTitle } from "~/components/ui";
 import type { PersonCard } from "~/lib/discovery";
@@ -75,4 +76,50 @@ const styles = StyleSheet.create({
   creatorName: { ...type.small, color: colors.ink, textAlign: "center" },
   creatorRole: { ...type.small, fontSize: 11, color: colors.ink3 },
   seeAll: { ...type.small, color: colors.accentHover },
+});
+
+/** The website's "Schools Across OONA": the top schools, opening each school's page. */
+export function SchoolsRail({ title, schools, onSeeAll, seeAllLabel }: { title: string; schools: SchoolListItem[]; onSeeAll: () => void; seeAllLabel: string }) {
+  if (schools.length === 0) return null;
+  return (
+    <View style={{ marginBottom: space(7) }}>
+      <SectionTitle
+        action={
+          <Text onPress={onSeeAll} style={styles.seeAll} accessibilityRole="link">
+            {seeAllLabel}
+          </Text>
+        }
+      >
+        {title}
+      </SectionTitle>
+      <FlatList
+        horizontal
+        data={schools.slice(0, 6)}
+        keyExtractor={(s) => s.id}
+        contentContainerStyle={{ paddingHorizontal: space(4), gap: space(3) }}
+        showsHorizontalScrollIndicator={false}
+        renderItem={({ item }) => (
+          <Pressable onPress={() => router.push(`/schools/${item.id}`)} accessibilityRole="button" accessibilityLabel={item.name} style={schoolStyles.card}>
+            {item.logoUrl ? (
+              <Image source={{ uri: item.logoUrl }} style={schoolStyles.logo} contentFit="contain" />
+            ) : (
+              <View style={[schoolStyles.logo, { backgroundColor: item.colorPrimary }]}>
+                <Text style={[schoolStyles.initials, { color: item.colorSecondary }]}>{item.initials}</Text>
+              </View>
+            )}
+            <Text style={schoolStyles.name} numberOfLines={2}>
+              {item.name}
+            </Text>
+          </Pressable>
+        )}
+      />
+    </View>
+  );
+}
+
+const schoolStyles = StyleSheet.create({
+  card: { width: 148, padding: space(3), gap: space(3), borderRadius: radius.card, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
+  logo: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  initials: { ...type.small, fontFamily: fonts.sansSemiBold },
+  name: { ...type.small, color: colors.ink, fontFamily: fonts.sansMedium },
 });
