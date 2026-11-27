@@ -1,3 +1,4 @@
+import * as Clipboard from "expo-clipboard";
 import { useRef, useState } from "react";
 import {
   FlatList,
@@ -130,6 +131,15 @@ export function ChatView({
               }}
             >
               {t("dm.actions.reply")}
+            </Text>
+            <Text
+              style={styles.sheetAction}
+              onPress={() => {
+                if (selected?.text) void Clipboard.setStringAsync(selected.text);
+                setSelected(null);
+              }}
+            >
+              {t("dm.actions.copy")}
             </Text>
             {selected?.senderUid === myUid ? (
               <Text style={[styles.sheetAction, { color: colors.destructive }]} onPress={() => selected && act(() => onDelete(selected.id))}>
