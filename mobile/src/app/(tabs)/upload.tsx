@@ -11,12 +11,13 @@ import { CATALOG_THUMBNAIL_FRAME_ASPECT, PORTRAIT_FRAME_ASPECT } from "@/lib/wor
 import { PROMO_MAX_DURATION_SEC, validatePromoVideoDimensions, validatePromoVideoDuration } from "@/lib/works/promo-video";
 import { uploadPercentForPhase, uploadPercentForSubmitPhase, type UploadPhase } from "@/lib/works/upload-progress";
 import { graduationExpiry, type SchoolVerificationStatus } from "@/lib/school-verification";
-import type { PromoFrameCrop, WorkSection } from "@/types/work";
+import { WORK_ASPECT_RATIOS, type PromoFrameCrop, type VideoAspectRatio, type WorkSection } from "@/types/work";
 import { CropFrameEditor } from "~/components/CropFrameEditor";
 import { CreditTagger } from "~/components/CreditTagger";
 import { SchoolEmailVerification } from "~/components/SchoolEmailVerification";
 import { SchoolPicker, type PickedSchool } from "~/components/SchoolPicker";
 import { SignInPrompt } from "~/components/SignInPrompt";
+import { TagSuggestions } from "~/components/TagSuggestions";
 import { Button } from "~/components/ui";
 import { appText } from "~/lib/appCopy";
 import { useAuth } from "~/lib/auth";
@@ -62,6 +63,8 @@ export default function UploadScreen() {
   const [section, setSection] = useState<WorkSection>("movies");
   const [contentCategory, setContentCategory] = useState("");
   const [tags, setTags] = useState("");
+  /** The aspect ratio read from the file, unless the uploader picks another (website aspect picker). */
+  const [aspectOverride, setAspectOverride] = useState<VideoAspectRatio | null>(null);
   const [thumbnail, setThumbnail] = useState<PickedMedia | null>(null);
   const [thumbnailCrop, setThumbnailCrop] = useState<PromoFrameCrop>(defaultPromoFrameCrop);
   const [school, setSchool] = useState<PickedSchool>(null);
@@ -281,7 +284,7 @@ export default function UploadScreen() {
       const workId = await createWork({
         title: title.trim(),
         section,
-        aspectRatio: closestVideoAspectRatio(full.width, full.height),
+        aspectRatio: aspectOverride ?? closestVideoAspectRatio(full.width, full.height),
         uploadLength: full.fileSize,
         description: description.trim(),
         director: (lockedDirector || director.trim()) || undefined,
@@ -404,7 +407,28 @@ export default function UploadScreen() {
           <View style={styles.section}>
             <Text style={styles.title}>{t("uploader.uploadZoneFullWorkTitle")}</Text>
             <Text style={styles.hint}>{t("uploader.uploadZoneFullWorkHint")}</Text>
-            {pickButton(t("uploader.dropzoneTitle"), full, async () => setFull((await pick("videos")) ?? full))}
+            {pickButton(t("uploader.dropzoneTitle"), full, async () => {
+              const next = await pick("videos");
+              if (next) {
+                setFull(next);
+                setAspectOverride(null);
+              }
+            })}
+            {full && full.width > 0 ? (
+              <>
+                <Text style={styles.label}>{t("uploader.uploadAspectRatioLabel")}</Text>
+                <View style={styles.chips}>
+                  {WORK_ASPECT_RATIOS.map((r) => {
+                    const on = (aspectOverride ?? closestVideoAspectRatio(full.width, full.height)) === r;
+                    return (
+                      <Pressable key={r} disabled={busy} onPress={() => setAspectOverride(r)} style={[styles.chip, on && styles.chipActive]}>
+                        <Text style={[styles.chipText, on && { color: colors.ink }]}>{r}</Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </>
+            ) : null}
             <Text style={styles.label}>{t("uploader.uploadTitleLabel")}</Text>
             {input(title, setTitle, t("uploader.uploadTitlePlaceholder"))}
             <Text style={styles.label}>{t("uploader.uploadDescriptionLabel")}</Text>
@@ -438,6 +462,7 @@ export default function UploadScreen() {
             {input(contentCategory, setContentCategory, t("uploader.uploadContentCategoryPlaceholder"))}
             <Text style={styles.label}>{t("uploader.uploadTagsLabel")}</Text>
             {input(tags, setTags, "#")}
+            <TagSuggestions value={tags} onChange={setTags} />
             <Text style={styles.label}>{t("uploader.schoolPickerLabel")}</Text>
             <SchoolPicker value={school} onChange={setSchool} disabled={busy} />
             {school ? (

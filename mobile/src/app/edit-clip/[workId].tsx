@@ -1,9 +1,10 @@
+import { Image } from "expo-image";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useEffect, useState } from "react";
 import { Alert, Modal, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { defaultPromoFrameCrop, normalizePromoFrameCrop } from "@/lib/works/promo-crop";
-import { PORTRAIT_FRAME_ASPECT } from "@/lib/works/promo-crop-interaction-pure";
+import { CATALOG_THUMBNAIL_FRAME_ASPECT, PORTRAIT_FRAME_ASPECT } from "@/lib/works/promo-crop-interaction-pure";
 import { isStreamEncoding } from "@/lib/works/work-staging-ready";
 import { validatePromoVideoDimensions, validatePromoVideoDuration } from "@/lib/works/promo-video";
 import type { PromoFrameCrop, StreamStatus } from "@/types/work";
@@ -14,7 +15,7 @@ import { apiFetch } from "~/lib/api";
 import { useAuth } from "~/lib/auth";
 import { useLocale } from "~/lib/locale";
 import { uploadErrorMessage } from "~/lib/uploadErrors";
-import { pickMedia, tusUpload, type PickedMedia } from "~/lib/upload";
+import { pickMedia, tusUpload, uploadThumbnail, type PickedMedia } from "~/lib/upload";
 import { useApi } from "~/lib/useApi";
 import { usePolling } from "~/lib/usePolling";
 import { colors, radius, space, type } from "~/theme";
@@ -60,6 +61,8 @@ export default function EditClipScreen() {
   const [progress, setProgress] = useState(0);
   const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
   const [removalOpen, setRemovalOpen] = useState(false);
+  const [thumb, setThumb] = useState<PickedMedia | null>(null);
+  const [thumbCrop, setThumbCrop] = useState<PromoFrameCrop>(defaultPromoFrameCrop);
   const [reason, setReason] = useState("");
 
   const payload = data.data;
@@ -153,6 +156,22 @@ export default function EditClipScreen() {
       await data.refresh();
     });
 
+  /** The catalog thumbnail (website promo editor, thumbnail step): pick, frame, save. */
+  const chooseThumb = async () => {
+    const next = await pickMedia("images");
+    if (!next) return;
+    setThumb(next);
+    setThumbCrop(defaultPromoFrameCrop());
+  };
+  const saveThumb = () =>
+    run("thumb", async () => {
+      if (!thumb || !user) return;
+      await uploadThumbnail(user.uid, workId, thumb, thumbCrop);
+      setThumb(null);
+      say(t("promoEditor.thumbnailSaved"));
+      await data.refresh();
+    });
+
   const submit = () =>
     run("submit", async () => {
       await apiFetch(`${base}/submit`, { method: "POST", auth: "required", json: {} });
@@ -240,6 +259,26 @@ export default function EditClipScreen() {
           <Text style={styles.label}>{t("promoEditor.promoDescription")}</Text>
           <TextInput value={description} onChangeText={setDescription} multiline style={[styles.input, styles.multiline]} />
           <Button variant="secondary" label={t("promoEditor.saveMeta")} loading={busy === "meta"} disabled={busy !== null || !doc} onPress={saveMeta} />
+          {kind === "promo" && doc ? (
+            <>
+              <Text style={styles.label}>{t("promoEditor.stepThumbnailTitle")}</Text>
+              <Text style={styles.hint}>{t("promoEditor.stepThumbnailHint")}</Text>
+              {thumb && thumb.width > 0 ? (
+                <CropFrameEditor
+                  sourceWidth={thumb.width}
+                  sourceHeight={thumb.height}
+                  frameAspect={CATALOG_THUMBNAIL_FRAME_ASPECT}
+                  crop={thumbCrop}
+                  onChange={setThumbCrop}
+                  label={t("promoEditor.stepThumbnailTitle")}
+                >
+                  <Image source={{ uri: thumb.uri }} style={StyleSheet.absoluteFill} contentFit="contain" />
+                </CropFrameEditor>
+              ) : null}
+              <Button variant="secondary" label={thumb ? thumb.fileName : t("uploader.catalogThumbnailPreviewTitle")} disabled={busy !== null} onPress={() => void chooseThumb()} />
+              {thumb ? <Button label={t("promoEditor.saveThumbnail")} loading={busy === "thumb"} disabled={busy !== null} onPress={saveThumb} /> : null}
+            </>
+          ) : null}
           {canSubmit ? (
             <Button label={t(`${ed}.submitReview`)} loading={busy === "submit"} disabled={busy !== null} onPress={submit} />
           ) : null}

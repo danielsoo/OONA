@@ -5,6 +5,7 @@ import { defaultAspectRatioForSection } from "@/lib/works/aspect-ratio";
 import type { WorkCredit } from "@/types/credits";
 import { WORK_ASPECT_RATIOS, type VideoAspectRatio, type WorkDoc, type WorkSection } from "@/types/work";
 import { CreditTagger } from "~/components/CreditTagger";
+import { TagSuggestions } from "~/components/TagSuggestions";
 import { Button, Loading, Message } from "~/components/ui";
 import { apiFetch } from "~/lib/api";
 import { useLocale } from "~/lib/locale";
@@ -208,6 +209,7 @@ export default function EditWorkScreen() {
       <TextInput value={category} onChangeText={setCategory} editable={!pending} style={styles.input} />
       <Text style={styles.label}>{t("uploader.uploadTagsLabel")}</Text>
       <TextInput value={tags} onChangeText={setTags} editable={!pending} autoCapitalize="none" style={styles.input} />
+      {!pending ? <TagSuggestions value={tags} onChange={setTags} /> : null}
 
       {message ? <Text style={[styles.hint, { color: message.ok ? colors.success : colors.destructive }]}>{message.text}</Text> : null}
       {!pending ? (
