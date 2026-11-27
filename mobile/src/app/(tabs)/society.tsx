@@ -1,4 +1,4 @@
-import { router, Stack } from "expo-router";
+import { router } from "expo-router";
 import { useState } from "react";
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { PersonRow } from "~/components/PersonRow";
@@ -37,24 +37,17 @@ export default function SocietyScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <Stack.Screen
-        options={{
-          title: t("society.title"),
-          headerRight: user
-            ? () => (
-                <Text onPress={() => router.push("/invites")} style={{ ...type.small, color: colors.accentHover }}>
-                  {t("society.tabRequests")}
-                </Text>
-              )
-            : undefined,
-        }}
-      />
       <View style={styles.tabs}>
         {tabs.map((x) => (
           <Pressable key={x.id} onPress={() => setTab(x.id)} style={[styles.tab, tab === x.id && styles.tabActive]}>
             <Text style={[styles.tabText, tab === x.id && { color: colors.ink }]}>{x.label}</Text>
           </Pressable>
         ))}
+        {user ? (
+          <Pressable onPress={() => router.push("/invites")} style={styles.requests} accessibilityRole="link" hitSlop={8}>
+            <Text style={styles.requestsText}>{t("society.tabRequests")}</Text>
+          </Pressable>
+        ) : null}
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={styles.filters}>
         {roles.map((r) => (
@@ -90,6 +83,8 @@ export default function SocietyScreen() {
 
 const styles = StyleSheet.create({
   tabs: { flexDirection: "row", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
+  requests: { marginLeft: "auto", alignSelf: "center", paddingHorizontal: space(4) },
+  requestsText: { ...type.small, color: colors.link },
   tab: { flex: 1, alignItems: "center", paddingVertical: space(3), borderBottomWidth: 2, borderBottomColor: "transparent" },
   tabActive: { borderBottomColor: colors.accent },
   tabText: { ...type.small, color: colors.ink3 },

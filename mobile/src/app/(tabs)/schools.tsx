@@ -1,5 +1,5 @@
 import { Image } from "expo-image";
-import { router, Stack } from "expo-router";
+import { router } from "expo-router";
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import type { SchoolListItem } from "@/types/school";
 import { Loading, Message } from "~/components/ui";
@@ -21,7 +21,6 @@ export default function SchoolsScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: t("schools.directoryTitle") }} />
       <FlatList
         style={{ backgroundColor: colors.bg }}
         data={schools.data ?? []}
