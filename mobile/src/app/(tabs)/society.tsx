@@ -1,8 +1,9 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { PersonRow } from "~/components/PersonRow";
 import { SignInPrompt } from "~/components/SignInPrompt";
+import { SocietySky } from "~/components/SocietySky";
 import { Loading, Message } from "~/components/ui";
 import { useAuth } from "~/lib/auth";
 import { discoverPeople, type RoleFilter } from "~/lib/discovery";
@@ -12,12 +13,16 @@ import { colors, space, type } from "~/theme";
 
 type Tab = "discover" | "open" | "connections";
 
-/** Society (website /society): find people, people open to collaborate, and the people you follow. */
+/**
+ * Society (website /society): the sky of everyone on OONA and the works they made together, then
+ * people to find, people open to collaborate, and the people you follow.
+ */
 export default function SocietyScreen() {
   const { user } = useAuth();
   const { t } = useLocale();
   const [tab, setTab] = useState<Tab>("discover");
   const [role, setRole] = useState<RoleFilter | null>(null);
+  const { width } = useWindowDimensions();
   const needsAuth = tab === "connections" && !user;
   const people = useApi(needsAuth ? null : `society:${tab}:${role ?? "all"}:${user?.uid ?? "guest"}`, () =>
     discoverPeople({ openOnly: tab === "open", followingOnly: tab === "connections", role: role ?? undefined })
@@ -73,6 +78,7 @@ export default function SocietyScreen() {
           data={people.data ?? []}
           keyExtractor={(p) => p.uid}
           refreshControl={<RefreshControl refreshing={people.loading} onRefresh={people.refresh} tintColor={colors.ink2} />}
+          ListHeaderComponent={tab === "discover" && !role ? <SocietySky width={width} /> : null}
           ListEmptyComponent={<Message title={t("society.empty")} />}
           renderItem={({ item }) => <PersonRow person={item} />}
         />
@@ -90,5 +96,5 @@ const styles = StyleSheet.create({
   tabText: { ...type.small, color: colors.ink3 },
   filters: { gap: space(2), paddingHorizontal: space(4), paddingVertical: space(3) },
   chip: { paddingHorizontal: space(3), paddingVertical: space(2), borderRadius: 999, borderWidth: 1, borderColor: colors.line },
-  chipActive: { borderColor: colors.accent, backgroundColor: colors.card },
+  chipActive: { borderColor: colors.glow, backgroundColor: "rgba(26,72,108,0.45)" },
 });
