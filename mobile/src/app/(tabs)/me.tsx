@@ -33,6 +33,7 @@ export default function MeScreen() {
       <Button variant="secondary" label={t("dm.inboxTitle")} onPress={() => router.push("/messages")} />
       <Button variant="secondary" label={t("myWorks.title")} onPress={() => router.push("/my-works")} />
       <Button variant="secondary" label={t("myList.title")} onPress={() => router.push("/my-list")} />
+      <Button variant="secondary" label={t("accountProfile.tabActivity")} onPress={() => router.push("/activity")} />
       <Button variant="secondary" label={ui("Projects")} onPress={() => router.push("/projects")} />
       <Button variant="secondary" label={t("settings.title")} onPress={() => router.push("/settings")} />
       <Button variant="secondary" label={t("about.title")} onPress={() => router.push("/about")} />
