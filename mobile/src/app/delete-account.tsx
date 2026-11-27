@@ -9,7 +9,7 @@ import { revokeAppleTokenIfNeeded } from "~/lib/appleRevoke";
 import { useAuth } from "~/lib/auth";
 import { useLocale } from "~/lib/locale";
 import { unregisterPush } from "~/lib/push";
-import { colors, radius, space, type } from "~/theme";
+import { colors, fonts, radius, space, type } from "~/theme";
 
 // Same disclosure lists as the website's AccountDeleteDialog.
 const SECTIONS: { title: string; tone: "removed" | "retained" | "default"; items: string[] }[] = [
@@ -151,7 +151,7 @@ export default function DeleteAccountScreen() {
 
 const styles = StyleSheet.create({
   lead: { ...type.body, color: colors.ink2 },
-  sectionTitle: { ...type.small, fontWeight: "600", color: colors.ink },
+  sectionTitle: { ...type.small, fontFamily: fonts.sansSemiBold, color: colors.ink },
   item: { ...type.small, color: colors.ink3 },
   label: { ...type.small, color: colors.ink2 },
   input: {

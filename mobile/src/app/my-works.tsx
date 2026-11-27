@@ -10,7 +10,7 @@ import { apiFetch } from "~/lib/api";
 import { useAuth } from "~/lib/auth";
 import { useLocale } from "~/lib/locale";
 import { useApi } from "~/lib/useApi";
-import { colors, radius, space, type } from "~/theme";
+import { colors, fonts, radius, space, type } from "~/theme";
 
 /** Same rule as the website's thumbnailForWork (src/lib/works/my-works-ui.ts). */
 function thumbnailFor(work: WorkListItem): string | null {
@@ -221,7 +221,7 @@ export default function MyWorksScreen() {
 const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: space(3), padding: space(3), borderRadius: radius.card, backgroundColor: colors.surface },
   thumb: { width: 120, aspectRatio: 16 / 9, borderRadius: radius.control, backgroundColor: colors.card },
-  title: { ...type.body, color: colors.ink, fontWeight: "500" },
+  title: { ...type.body, color: colors.ink, fontFamily: fonts.sansMedium },
   status: { ...type.small, color: colors.ink3 },
   meta: { ...type.small, color: colors.ink4 },
   edit: { ...type.small, color: colors.accentHover, marginTop: space(1) },

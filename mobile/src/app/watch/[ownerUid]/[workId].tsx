@@ -12,7 +12,7 @@ import { useAuth } from "~/lib/auth";
 import { loadCatalog, loadWatch, recordView, reportWatchProgress } from "~/lib/feeds";
 import { useLocale } from "~/lib/locale";
 import { useApi } from "~/lib/useApi";
-import { colors, radius, space, type } from "~/theme";
+import { colors, fonts, radius, space, type } from "~/theme";
 
 const PROGRESS_INTERVAL_SEC = 15;
 
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
   },
   prologueLabel: { ...type.small, color: colors.ink, backgroundColor: "rgba(0,0,0,0.55)", paddingHorizontal: space(2), paddingVertical: 2, borderRadius: 4 },
   skip: { backgroundColor: "rgba(0,0,0,0.7)", borderRadius: radius.control, paddingHorizontal: space(3), paddingVertical: space(2) },
-  skipText: { ...type.small, color: colors.ink, fontWeight: "600" },
+  skipText: { ...type.small, color: colors.ink, fontFamily: fonts.sansSemiBold },
   body: { padding: space(4) },
   title: { ...type.h1, color: colors.ink },
   meta: { ...type.small, color: colors.ink3, marginTop: space(1) },
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
     paddingVertical: space(2),
     borderRadius: radius.control,
   },
-  creditName: { ...type.body, color: colors.ink, fontWeight: "500" },
+  creditName: { ...type.body, color: colors.ink, fontFamily: fonts.sansMedium },
   creditRole: { ...type.small, color: colors.ink3 },
   report: { ...type.small, color: colors.ink3, marginTop: space(3), alignSelf: "flex-start" },
 });

@@ -8,7 +8,7 @@ import { useLocale } from "~/lib/locale";
 import { loadInbox } from "~/lib/messages";
 import { useApi } from "~/lib/useApi";
 import { usePolling } from "~/lib/usePolling";
-import { colors, space, type } from "~/theme";
+import { colors, fonts, space, type } from "~/theme";
 
 type Row = {
   key: string;
@@ -74,7 +74,7 @@ export default function InboxScreen() {
             <Avatar uri={item.avatarUrl} name={item.title} size={48} />
             <View style={{ flex: 1 }}>
               <View style={styles.topLine}>
-                <Text style={[styles.title, item.unread && { fontWeight: "700" }]} numberOfLines={1}>
+                <Text style={[styles.title, item.unread && { fontFamily: fonts.sansSemiBold }]} numberOfLines={1}>
                   {item.title}
                 </Text>
                 <Text style={styles.time}>{formatDmTime(item.at, locale)}</Text>

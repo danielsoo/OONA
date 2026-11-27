@@ -4,7 +4,7 @@ import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import type { PromoFeedItem } from "@/types/work";
 import { Avatar, SectionTitle } from "~/components/ui";
 import type { PersonCard } from "~/lib/discovery";
-import { colors, radius, space, type } from "~/theme";
+import { colors, fonts, radius, space, type } from "~/theme";
 
 /** 9:16 shorts thumbnails; tapping opens the Discover pager. */
 export function ShortsRail({ title, items }: { title: string; items: PromoFeedItem[] }) {
@@ -70,7 +70,7 @@ export function CreatorsRail({ title, people, onSeeAll, seeAllLabel }: { title: 
 const styles = StyleSheet.create({
   short: { width: 120, aspectRatio: 9 / 16, borderRadius: radius.card, overflow: "hidden", backgroundColor: colors.card, justifyContent: "flex-end" },
   shortShade: { padding: space(2), backgroundColor: "rgba(0,0,0,0.4)" },
-  shortTitle: { ...type.small, color: colors.ink, fontWeight: "500" },
+  shortTitle: { ...type.small, color: colors.ink, fontFamily: fonts.sansMedium },
   creator: { width: 76, alignItems: "center", gap: space(1) },
   creatorName: { ...type.small, color: colors.ink, textAlign: "center" },
   creatorRole: { ...type.small, fontSize: 11, color: colors.ink3 },

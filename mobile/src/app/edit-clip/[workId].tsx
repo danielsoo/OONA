@@ -13,6 +13,7 @@ import { Button, Loading, Message } from "~/components/ui";
 import { apiFetch } from "~/lib/api";
 import { useAuth } from "~/lib/auth";
 import { useLocale } from "~/lib/locale";
+import { uploadErrorMessage } from "~/lib/uploadErrors";
 import { pickMedia, tusUpload, type PickedMedia } from "~/lib/upload";
 import { useApi } from "~/lib/useApi";
 import { usePolling } from "~/lib/usePolling";
@@ -48,7 +49,7 @@ export default function EditClipScreen() {
   const { workId, kind: kindParam } = useLocalSearchParams<{ workId: string; kind?: string }>();
   const kind: Kind = kindParam === "promo" ? "promo" : "prologue";
   const { user } = useAuth();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const base = `/api/me/works/${encodeURIComponent(workId)}/${kind}`;
   const data = useApi(user ? `clip:${kind}:${workId}` : null, () => apiFetch<EditorPayload>(base, { auth: "required" }));
   const [title, setTitle] = useState("");
@@ -103,7 +104,7 @@ export default function EditClipScreen() {
     try {
       await fn();
     } catch (err) {
-      say((err as Error).message || t("myWorks.errorGeneric"), false);
+      say(uploadErrorMessage(err, locale, t("myWorks.errorGeneric")), false);
     } finally {
       setBusy(null);
     }

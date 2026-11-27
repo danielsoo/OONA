@@ -1,7 +1,8 @@
 import { Image } from "expo-image";
 import type { ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type TextStyle, type ViewStyle } from "react-native";
-import { colors, radius, space, type } from "~/theme";
+import { siteAssetUri } from "~/lib/config";
+import { colors, fonts, radius, space, type } from "~/theme";
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
@@ -52,7 +53,7 @@ export function Button({
 export function Avatar({ uri, name, size = 40 }: { uri?: string | null; name?: string; size?: number }) {
   const initial = (name ?? "?").trim().charAt(0).toUpperCase() || "?";
   return uri ? (
-    <Image source={{ uri }} style={{ width: size, height: size, borderRadius: size / 2 }} contentFit="cover" />
+    <Image source={{ uri: siteAssetUri(uri) }} style={{ width: size, height: size, borderRadius: size / 2 }} contentFit="cover" />
   ) : (
     <View style={[styles.avatarFallback, { width: size, height: size, borderRadius: size / 2 }]}>
       <Text style={[styles.avatarInitial, { fontSize: size * 0.42 }]}>{initial}</Text>
@@ -96,18 +97,27 @@ const styles = StyleSheet.create({
     paddingHorizontal: space(4),
     marginBottom: space(3),
   },
-  sectionTitle: { ...type.h3, color: colors.ink },
+  sectionTitle: { ...type.eyebrow, color: colors.eyebrow },
   button: {
     minHeight: 48,
-    borderRadius: radius.control,
-    paddingHorizontal: space(5),
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    paddingHorizontal: space(6),
     alignItems: "center",
     justifyContent: "center",
   },
-  buttonPrimary: { backgroundColor: colors.accent },
-  buttonSecondary: { borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface },
-  buttonLabel: { ...type.body, fontWeight: "600", color: "#ffffff" },
+  // The site's pills: a glowing outline over a dark glass fill, and a quiet outline for the rest.
+  buttonPrimary: {
+    borderColor: colors.glow,
+    backgroundColor: "rgba(26,72,108,0.55)",
+    shadowColor: "#3da3e8",
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 0 },
+  },
+  buttonSecondary: { borderColor: colors.lineStrong, backgroundColor: "rgba(4,17,28,0.36)" },
+  buttonLabel: { ...type.body, fontFamily: fonts.sansSemiBold, color: "#ffffff" },
   avatarFallback: { backgroundColor: colors.card, alignItems: "center", justifyContent: "center" },
-  avatarInitial: { color: colors.ink2, fontWeight: "600" },
+  avatarInitial: { color: colors.ink2, fontFamily: fonts.sansSemiBold },
   centered: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.bg },
 });

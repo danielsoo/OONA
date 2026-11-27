@@ -15,7 +15,7 @@ import { formatDmTime } from "@/lib/dm/formatDmTime";
 import { MESSAGE_REACTION_EMOJIS } from "@/lib/dm/messageReactions";
 import { useLocale } from "~/lib/locale";
 import type { ChatMessage, ReplyTarget } from "~/lib/messages";
-import { colors, radius, space, type } from "~/theme";
+import { colors, fonts, radius, space, type } from "~/theme";
 
 /**
  * Conversation for both 1:1 threads and group rooms. Long-press a message to
@@ -220,5 +220,5 @@ const styles = StyleSheet.create({
     maxHeight: 120,
   },
   send: { backgroundColor: colors.accent, borderRadius: 20, paddingHorizontal: space(4), paddingVertical: space(2) + 1 },
-  sendText: { ...type.body, color: "#ffffff", fontWeight: "600" },
+  sendText: { ...type.body, color: "#ffffff", fontFamily: fonts.sansSemiBold },
 });

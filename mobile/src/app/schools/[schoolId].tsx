@@ -9,7 +9,7 @@ import { WorkCard, WorkRail, type RailItem } from "~/components/WorkRail";
 import { apiFetch } from "~/lib/api";
 import { useLocale } from "~/lib/locale";
 import { useApi } from "~/lib/useApi";
-import { colors, radius, space, type } from "~/theme";
+import { colors, fonts, radius, space, type } from "~/theme";
 
 type SchoolPayload = {
   redirectTo?: string;
@@ -84,7 +84,7 @@ function Stat({ label, value }: { label: string; value: number }) {
 const styles = StyleSheet.create({
   hero: { alignItems: "center", gap: space(3), paddingVertical: space(8), paddingHorizontal: space(4) },
   logo: { width: 88, height: 88 },
-  initials: { fontSize: 40, fontWeight: "700" },
+  initials: { fontSize: 40, fontFamily: fonts.sansSemiBold },
   name: { ...type.h2, textAlign: "center" },
   stats: { flexDirection: "row", padding: space(4), gap: space(3), marginBottom: space(4) },
   stat: { flex: 1, alignItems: "center", padding: space(3), borderRadius: radius.card, backgroundColor: colors.surface },

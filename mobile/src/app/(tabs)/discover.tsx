@@ -10,7 +10,7 @@ import { useAuth } from "~/lib/auth";
 import { loadPromoShorts } from "~/lib/feeds";
 import { useLocale } from "~/lib/locale";
 import { useApi } from "~/lib/useApi";
-import { colors, space, type } from "~/theme";
+import { colors, fonts, space, type } from "~/theme";
 
 /**
  * Discover: the promo shorts feed (website /discover, GET /api/feed/promo-shorts)
@@ -137,6 +137,6 @@ const styles = StyleSheet.create({
   title: { ...type.h3, color: colors.ink },
   meta: { ...type.small, color: colors.ink2 },
   cta: { alignSelf: "flex-start", marginTop: space(2), backgroundColor: colors.accent, borderRadius: 999, paddingHorizontal: space(4), paddingVertical: space(2) },
-  ctaText: { ...type.small, color: "#ffffff", fontWeight: "600" },
+  ctaText: { ...type.small, color: "#ffffff", fontFamily: fonts.sansSemiBold },
   like: { alignItems: "center", gap: 2 },
 });

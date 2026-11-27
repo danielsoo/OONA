@@ -1,3 +1,6 @@
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from "@expo-google-fonts/inter";
+import { PlayfairDisplay_400Regular, PlayfairDisplay_500Medium } from "@expo-google-fonts/playfair-display";
+import { useFonts } from "expo-font";
 import { DarkTheme, router, Stack, ThemeProvider, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -6,7 +9,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider, useAuth } from "~/lib/auth";
 import { LocaleProvider } from "~/lib/locale";
 import { usePushNotifications } from "~/lib/push";
-import { colors } from "~/theme";
+import { colors, fonts } from "~/theme";
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -40,17 +43,26 @@ function RootStack() {
   const { loading } = useAuth();
   useAuthGateRedirect();
   usePushNotifications();
+  // The site's faces (theme.ts `fonts`). If one fails to load, text falls back to the system face.
+  const [fontsLoaded, fontError] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    PlayfairDisplay_400Regular,
+    PlayfairDisplay_500Medium,
+  });
+  const ready = !loading && (fontsLoaded || !!fontError);
 
   useEffect(() => {
-    if (!loading) void SplashScreen.hideAsync();
-  }, [loading]);
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
 
   return (
     <Stack
       screenOptions={{
         headerStyle: { backgroundColor: colors.bg },
         headerTintColor: colors.ink,
-        headerTitleStyle: { color: colors.ink },
+        headerTitleStyle: { color: colors.ink, fontFamily: fonts.serif },
         contentStyle: { backgroundColor: colors.bg },
         headerBackButtonDisplayMode: "minimal",
       }}

@@ -32,8 +32,9 @@ import {
   type PickedMedia,
   pickMedia as pick,
 } from "~/lib/upload";
+import { uploadErrorMessage } from "~/lib/uploadErrors";
 import { clearUploadDraft, hasDraftContent, loadUploadDraft, saveUploadDraft, type UploadDraft } from "~/lib/uploadDraft";
-import { colors, radius, space, type } from "~/theme";
+import { colors, fonts, radius, space, type } from "~/theme";
 
 type StepId = "fullWork" | "catalog" | "credits" | "prologue" | "promo";
 const STEPS: StepId[] = ["fullWork", "catalog", "credits", "prologue", "promo"];
@@ -367,7 +368,7 @@ export default function UploadScreen() {
       await clearUploadDraft(user.uid);
       router.replace("/my-works");
     } catch (err) {
-      const message = (err as Error).message;
+      const message = uploadErrorMessage(err, locale, t("myWorks.errorGeneric"));
       setError(staged ? `${message}\n\n${t("uploader.errorSubmitReviewStagedSaved")}` : message);
     } finally {
       setPhase(null);
@@ -639,7 +640,7 @@ const styles = StyleSheet.create({
     gap: space(1),
     marginTop: space(2),
   },
-  pickerTitle: { ...type.body, color: colors.ink, fontWeight: "600" },
+  pickerTitle: { ...type.body, color: colors.ink, fontFamily: fonts.sansSemiBold },
   thumbPreview: { width: "100%", aspectRatio: 16 / 9, borderRadius: radius.card, backgroundColor: colors.card },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: space(2) },
   chip: {

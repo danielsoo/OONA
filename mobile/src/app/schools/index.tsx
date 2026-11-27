@@ -6,7 +6,7 @@ import { Loading, Message } from "~/components/ui";
 import { apiFetch } from "~/lib/api";
 import { useLocale } from "~/lib/locale";
 import { useApi } from "~/lib/useApi";
-import { colors, radius, space, type } from "~/theme";
+import { colors, fonts, radius, space, type } from "~/theme";
 
 /** School rankings (website /schools, GET /api/schools). */
 export default function SchoolsScreen() {
@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
   },
   rank: { ...type.h3, color: colors.ink3, width: 28, textAlign: "center" },
   logo: { width: 44, height: 44, borderRadius: radius.control, alignItems: "center", justifyContent: "center" },
-  initials: { ...type.small, fontWeight: "700" },
-  name: { ...type.body, color: colors.ink, fontWeight: "500" },
+  initials: { ...type.small, fontFamily: fonts.sansSemiBold },
+  name: { ...type.body, color: colors.ink, fontFamily: fonts.sansMedium },
   meta: { ...type.small, color: colors.ink3 },
 });

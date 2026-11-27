@@ -9,7 +9,7 @@ import { apiFetch } from "~/lib/api";
 import { useAuth } from "~/lib/auth";
 import { useLocale } from "~/lib/locale";
 import { useApi } from "~/lib/useApi";
-import { colors, radius, space, type } from "~/theme";
+import { colors, fonts, radius, space, type } from "~/theme";
 
 type Box = "received" | "sent";
 type InviteRow = BusinessInviteListItem & { createdAt: string | null; expiresAt: string | null };
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   tabText: { ...type.small, color: colors.ink3 },
   card: { gap: space(3), padding: space(4), borderRadius: radius.card, backgroundColor: colors.surface },
   head: { flexDirection: "row", alignItems: "center", gap: space(3) },
-  name: { ...type.body, color: colors.ink, fontWeight: "500" },
+  name: { ...type.body, color: colors.ink, fontFamily: fonts.sansMedium },
   meta: { ...type.small, color: colors.ink3 },
   status: { ...type.small, color: colors.ink2 },
   body: { ...type.body, color: colors.ink2 },

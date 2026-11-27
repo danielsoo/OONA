@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Avatar } from "~/components/ui";
 import type { PersonCard } from "~/lib/discovery";
-import { colors, space, type } from "~/theme";
+import { colors, fonts, space, type } from "~/theme";
 
 export function PersonRow({ person }: { person: PersonCard }) {
   return (
@@ -45,6 +45,6 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: colors.bg,
   },
-  name: { ...type.body, color: colors.ink, fontWeight: "500" },
+  name: { ...type.body, color: colors.ink, fontFamily: fonts.sansMedium },
   meta: { ...type.small, color: colors.ink3 },
 });

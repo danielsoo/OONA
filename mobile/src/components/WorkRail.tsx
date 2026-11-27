@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
-import { colors, radius, space, type } from "~/theme";
+import { colors, fonts, radius, space, type } from "~/theme";
 import { SectionTitle } from "~/components/ui";
 
 export type RailItem = {
@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
   thumbEmpty: { backgroundColor: colors.card },
   progressTrack: { position: "absolute", left: 0, right: 0, bottom: 0, height: 3, backgroundColor: colors.lineStrong },
   progressFill: { height: 3, backgroundColor: colors.accent },
-  title: { ...type.body, color: colors.ink, marginTop: space(2), fontWeight: "500" },
+  title: { ...type.body, color: colors.ink, marginTop: space(2), fontFamily: fonts.sansMedium },
   subtitle: { ...type.small, color: colors.ink3 },
   seeAll: { ...type.small, color: colors.accentHover },
 });

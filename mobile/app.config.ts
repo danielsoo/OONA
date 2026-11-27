@@ -22,7 +22,7 @@ const plugins: ExpoConfig["plugins"] = [
       image: "./assets/splash-icon.png",
       imageWidth: 220,
       resizeMode: "contain",
-      backgroundColor: "#0b0b0d",
+      backgroundColor: "#07111b",
     },
   ],
   "expo-video",
@@ -53,7 +53,7 @@ const config: ExpoConfig = {
   orientation: "default",
   icon: "./assets/icon.png",
   userInterfaceStyle: "dark",
-  backgroundColor: "#0b0b0d",
+  backgroundColor: "#07111b",
   ios: {
     // Store identifier: cannot change after the first App Store upload.
     bundleIdentifier: "com.xiio.oona",
@@ -66,7 +66,7 @@ const config: ExpoConfig = {
     // Store identifier: cannot change after the first Play upload.
     package: "com.xiio.oona",
     adaptiveIcon: {
-      backgroundColor: "#0b0b0d",
+      backgroundColor: "#07111b",
       foregroundImage: "./assets/android-icon-foreground.png",
       backgroundImage: "./assets/android-icon-background.png",
       monochromeImage: "./assets/android-icon-monochrome.png",

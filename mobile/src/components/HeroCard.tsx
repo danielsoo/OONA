@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { CatalogFeedItem } from "@/types/work";
 import { itemMeta } from "~/lib/catalog";
 import { useLocale } from "~/lib/locale";
-import { colors, radius, space, type } from "~/theme";
+import { colors, fonts, radius, space, type } from "~/theme";
 
 /** Large featured work with a play button (website home/browse hero). */
 export function HeroCard({ item, label }: { item: CatalogFeedItem; label?: string }) {
@@ -45,5 +45,5 @@ const styles = StyleSheet.create({
   title: { ...type.h1, color: colors.ink },
   meta: { ...type.small, color: colors.ink2 },
   cta: { alignSelf: "flex-start", marginTop: space(3), backgroundColor: colors.ink, borderRadius: 999, paddingHorizontal: space(5), paddingVertical: space(2) },
-  ctaText: { ...type.small, color: "#000", fontWeight: "600" },
+  ctaText: { ...type.small, color: "#000", fontFamily: fonts.sansSemiBold },
 });
