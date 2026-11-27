@@ -177,8 +177,31 @@ export default function MyWorksScreen() {
                   {t(`myWorks.status.${item.platformStatus}`)}
                   {item.streamStatus && item.streamStatus !== "ready" ? ` · ${t(`myWorks.stream.${item.streamStatus}`)}` : ""}
                 </Text>
-                {published && item.viewCount != null ? (
-                  <Text style={styles.meta}>{t("myWorks.statsFullViews", { count: item.viewCount })}</Text>
+                {item.platformStatus === "rejected" && (item.rejectReasonCode || item.rejectReason) ? (
+                  <Text style={[styles.meta, { color: colors.destructive }]}>
+                    {[item.rejectReasonCode ? t(`myWorks.rejectReason.${item.rejectReasonCode}`) : null, item.rejectReason].filter(Boolean).join(" · ")}
+                  </Text>
+                ) : null}
+                {item.revisionReviewStatus === "pending" ? <Text style={styles.meta}>{t("myWorks.revisionReviewPending")}</Text> : null}
+                {/* Views and likes, as on the website's list: the full work's, and its promo short's once that is live. */}
+                {published || item.promo?.platformStatus === "published" ? (
+                  <Text style={styles.meta}>
+                    {[
+                      published ? `${t("myWorks.statsFullViews")} ${(item.viewCount ?? 0).toLocaleString()}` : null,
+                      item.promo?.platformStatus === "published"
+                        ? `${t("myWorks.statsPromoViews")} ${(item.promo.viewCount ?? 0).toLocaleString()} · ${t("myWorks.statsPromoLikes")} ${(item.promo.likeCount ?? 0).toLocaleString()}`
+                        : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </Text>
+                ) : null}
+                {published ? (
+                  <Text style={styles.meta}>
+                    {t("myWorks.promoLabel")}: {item.promo?.platformStatus ? t(`myWorks.promoStatus.${item.promo.platformStatus}`) : t("myWorks.promoNone")}
+                    {"  ·  "}
+                    {t("myWorks.prologueLabel")}: {item.prologue?.platformStatus ? t(`myWorks.promoStatus.${item.prologue.platformStatus}`) : t("myWorks.prologueNone")}
+                  </Text>
                 ) : null}
                 {published ? (
                   <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: space(3) }}>
