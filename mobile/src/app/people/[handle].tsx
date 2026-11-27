@@ -9,6 +9,8 @@ import { Avatar, Button, Loading, Message } from "~/components/ui";
 import { WorkCard } from "~/components/WorkRail";
 import { apiFetch } from "~/lib/api";
 import { API_BASE_URL } from "~/lib/config";
+import { buildProfileConstellation } from "@/lib/profileHeroLook";
+import { ProfileConstellation } from "~/components/ProfileConstellation";
 import { appText } from "~/lib/appCopy";
 import { useAuth } from "~/lib/auth";
 import { loadPeople, setFollowing, type PeopleWorkEntry } from "~/lib/feeds";
@@ -39,6 +41,13 @@ export default function PeopleScreen() {
   // Same banner presets as the website; the images are served by the website.
   const banner = resolveSocietyBannerBackground(profile.societyBannerBackgroundId as HeroBackgroundId | null | undefined);
   const isFollowing = viewer?.isFollowing ?? false;
+  const roleLabel = (role: string) => {
+    const key = `watch.creditRole.${role.toLowerCase()}`;
+    const label = t(key);
+    return label === key ? role : label;
+  };
+  // Their corner of the Society sky, as on the website's profile.
+  const constellation = buildProfileConstellation(directed, credited, roleLabel);
 
   async function message() {
     if (!user) {
@@ -197,6 +206,17 @@ export default function PeopleScreen() {
           />
         ) : null}
       </View>
+      {constellation.length ? (
+        <View style={{ marginTop: space(8) }}>
+          <ProfileConstellation
+            name={profile.displayName || profile.handle}
+            seed={profile.uid}
+            avatarUrl={profile.avatarUrl}
+            works={constellation}
+            size={Math.min(width - space(4) * 2, 420)}
+          />
+        </View>
+      ) : null}
       <View style={styles.tabs}>
         {(
           [

@@ -65,6 +65,9 @@ export type PeopleWorkEntry = {
   thumbnailUrl?: string | null;
   /** The profile owner's note about this work (portfolio memo). */
   profileNote?: string | null;
+  watchPath: string;
+  /** Who they made it with, for the profile's constellation (first works only). */
+  collaborators?: { uid: string; displayName: string; role: string; characterName?: string; profileHref: string | null }[];
 };
 
 export type PeopleProfilePayload = {
