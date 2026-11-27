@@ -8,6 +8,7 @@ import { getHandleErrorMessage, getHandleValidationError, mapHandleApiError, san
 import { isValidProfileLinkInput } from "@/lib/profileLink";
 import { AvatarPicker } from "~/components/AvatarPicker";
 import { ChangeRequestSection } from "~/components/ChangeRequestSection";
+import { SchoolAffiliation } from "~/components/SchoolAffiliation";
 import { SignInPrompt } from "~/components/SignInPrompt";
 import { Avatar, Button, Loading } from "~/components/ui";
 import { ApiError, apiFetch } from "~/lib/api";
@@ -248,6 +249,10 @@ export default function SettingsScreen() {
 
       {message ? <Text style={[styles.hint, { color: message.ok ? colors.success : colors.destructive }]}>{message.text}</Text> : null}
       <Button label={t("profile.edit.save")} loading={saving} onPress={save} />
+
+      <View style={{ marginTop: space(6) }}>
+        <SchoolAffiliation uid={user.uid} />
+      </View>
 
       <Text style={[styles.section, { marginTop: space(6) }]}>{t("portfolio.share.title")}</Text>
       <Text style={styles.hint}>{t("portfolio.share.hint")}</Text>

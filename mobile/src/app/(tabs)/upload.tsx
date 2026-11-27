@@ -10,10 +10,12 @@ import { defaultPromoFrameCrop } from "@/lib/works/promo-crop";
 import { CATALOG_THUMBNAIL_FRAME_ASPECT, PORTRAIT_FRAME_ASPECT } from "@/lib/works/promo-crop-interaction-pure";
 import { PROMO_MAX_DURATION_SEC, validatePromoVideoDimensions, validatePromoVideoDuration } from "@/lib/works/promo-video";
 import { uploadPercentForPhase, uploadPercentForSubmitPhase, type UploadPhase } from "@/lib/works/upload-progress";
-import type { SchoolSuggestion } from "@/types/school";
+import { graduationExpiry, type SchoolVerificationStatus } from "@/lib/school-verification";
 import type { PromoFrameCrop, WorkSection } from "@/types/work";
 import { CropFrameEditor } from "~/components/CropFrameEditor";
 import { CreditTagger } from "~/components/CreditTagger";
+import { SchoolEmailVerification } from "~/components/SchoolEmailVerification";
+import { SchoolPicker, type PickedSchool } from "~/components/SchoolPicker";
 import { SignInPrompt } from "~/components/SignInPrompt";
 import { Button } from "~/components/ui";
 import { appText } from "~/lib/appCopy";
@@ -62,9 +64,9 @@ export default function UploadScreen() {
   const [tags, setTags] = useState("");
   const [thumbnail, setThumbnail] = useState<PickedMedia | null>(null);
   const [thumbnailCrop, setThumbnailCrop] = useState<PromoFrameCrop>(defaultPromoFrameCrop);
-  const [school, setSchool] = useState<SchoolSuggestion | null>(null);
-  const [schoolQuery, setSchoolQuery] = useState("");
-  const [schoolResults, setSchoolResults] = useState<SchoolSuggestion[]>([]);
+  const [school, setSchool] = useState<PickedSchool>(null);
+  // The chosen school's email check (website UploaderUploadForm): a school upload waits for it.
+  const [schoolStatus, setSchoolStatus] = useState<SchoolVerificationStatus | null>(null);
   const [credits, setCredits] = useState<CreditDraft[]>([]);
   const [invites, setInvites] = useState<InviteDraft[]>([]);
   const [prologueChoice, setPrologueChoice] = useState<"upload" | "skip" | "">("");
@@ -164,24 +166,6 @@ export default function UploadScreen() {
     return () => clearTimeout(timer);
   }, [draftJson, draftReady, phase, user?.uid]); // eslint-disable-line react-hooks/exhaustive-deps -- draftJson covers every field
 
-  // School tagging (website SchoolPicker, GET /api/schools/suggest).
-  useEffect(() => {
-    const q = schoolQuery.trim();
-    if (q.length < 2 || !user) {
-      setSchoolResults([]);
-      return;
-    }
-    let cancelled = false;
-    const timer = setTimeout(() => {
-      apiFetch<{ items?: SchoolSuggestion[] }>(`/api/schools/suggest?q=${encodeURIComponent(q)}`, { auth: "required" })
-        .then((d) => !cancelled && setSchoolResults(d.items ?? []))
-        .catch(() => !cancelled && setSchoolResults([]));
-    }, 300);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [schoolQuery, user]);
 
   if (!user) return <SignInPrompt />;
 
@@ -244,6 +228,9 @@ export default function UploadScreen() {
         if (!description.trim()) return t("uploader.errorDescriptionRequired");
         return null;
       case "catalog":
+        if (school && (schoolStatus?.schoolId !== school.id || !schoolStatus.eligible || graduationExpiry(schoolStatus.graduationMonth) <= Date.now())) {
+          return t("schoolVerification.school_verification_required");
+        }
         if (!thumbnail) return t("uploader.errorThumbnailRequired");
         if (!thumbnail.mimeType.startsWith("image/")) return t("uploader.errorThumbnailInvalidType");
         if (thumbnail.fileSize > MAX_THUMBNAIL_BYTES) return t("uploader.errorThumbnailTooLarge");
@@ -452,28 +439,13 @@ export default function UploadScreen() {
             <Text style={styles.label}>{t("uploader.uploadTagsLabel")}</Text>
             {input(tags, setTags, "#")}
             <Text style={styles.label}>{t("uploader.schoolPickerLabel")}</Text>
+            <SchoolPicker value={school} onChange={setSchool} disabled={busy} />
             {school ? (
-              <Pressable onPress={() => setSchool(null)} style={[styles.chip, styles.chipActive, { alignSelf: "flex-start" }]}>
-                <Text style={[styles.chipText, { color: colors.ink }]}>{school.name} ✕</Text>
-              </Pressable>
-            ) : (
               <>
-                {input(schoolQuery, setSchoolQuery, t("uploader.schoolPickerPlaceholder"))}
-                <Text style={styles.hint}>{t("uploader.schoolPickerHint")}</Text>
-                {schoolResults.slice(0, 6).map((s) => (
-                  <Pressable
-                    key={s.id}
-                    onPress={() => {
-                      setSchool(s);
-                      setSchoolQuery("");
-                    }}
-                    style={{ paddingVertical: space(2) }}
-                  >
-                    <Text style={{ ...type.body, color: colors.ink }}>{s.name}</Text>
-                  </Pressable>
-                ))}
+                <Text style={styles.hint}>{t("schoolVerification.hint")}</Text>
+                <SchoolEmailVerification key={`${user.uid}:${school.id}`} schoolId={school.id} disabled={busy} onEligibilityChange={setSchoolStatus} />
               </>
-            )}
+            ) : null}
             <Text style={styles.label}>{t("uploader.catalogThumbnailPreviewTitle")}</Text>
             {thumbnail && thumbnail.width > 0 ? (
               <>

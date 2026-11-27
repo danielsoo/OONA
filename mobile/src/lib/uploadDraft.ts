@@ -20,7 +20,8 @@ export type UploadDraft = {
   tags: string;
   thumbnail: PickedMedia | null;
   thumbnailCrop: PromoFrameCrop;
-  school: SchoolSuggestion | null;
+  /** Older drafts saved the full suggestion; only the id and name are used. */
+  school: Pick<SchoolSuggestion, "id" | "name"> | null;
   credits: CreditDraft[];
   invites: InviteDraft[];
   prologueChoice: "upload" | "skip" | "";
