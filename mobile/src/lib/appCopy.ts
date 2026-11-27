@@ -24,6 +24,12 @@ const appCopy = {
   filterAll: { en: "All", ko: "전체", ja: "すべて" },
   filterWorks: { en: "Works", ko: "작품", ja: "作品" },
   filterSystem: { en: "System", ko: "시스템", ja: "システム" },
+  openSchoolsSpace: { en: "Open the schools space on the website", ko: "웹사이트에서 학교 우주 보기", ja: "ウェブサイトで学校の宇宙を見る" },
+  planetMapsCredit: {
+    en: "Planet maps: Solar System Scope, CC BY 4.0, from NASA data",
+    ko: "행성 지도: Solar System Scope, CC BY 4.0, NASA 자료 기반",
+    ja: "惑星マップ: Solar System Scope、CC BY 4.0、NASAのデータに基づく",
+  },
   profileAbout: { en: "About", ko: "소개", ja: "プロフィール" },
   handleLabel: { en: "Handle (@id), set once", ko: "아이디(@handle), 한 번만 정할 수 있어요", ja: "ID（@handle）、一度だけ設定できます" },
   depositRequired: {
