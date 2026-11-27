@@ -24,6 +24,7 @@ const appCopy = {
   filterAll: { en: "All", ko: "전체", ja: "すべて" },
   filterWorks: { en: "Works", ko: "작품", ja: "作品" },
   filterSystem: { en: "System", ko: "시스템", ja: "システム" },
+  profileAbout: { en: "About", ko: "소개", ja: "プロフィール" },
   handleLabel: { en: "Handle (@id), set once", ko: "아이디(@handle), 한 번만 정할 수 있어요", ja: "ID（@handle）、一度だけ設定できます" },
   depositRequired: {
     en: "Uploading needs the uploader deposit to be completed first. Please complete it on the OONA website, then try again.",

@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Alert, Linking, Modal, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
+import { Alert, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
 import { displayProfileLink } from "@/lib/profileLink";
 import { resolveSocietyBannerBackground } from "@/lib/societyBannerBackground";
 import type { HeroBackgroundId } from "@/lib/heroBackgroundPresets";
@@ -23,6 +23,8 @@ export default function PeopleScreen() {
   const { user } = useAuth();
   const { t, ui, locale } = useLocale();
   const { width } = useWindowDimensions();
+  // The website's profile tabs (SocietyPublicProfileHero): selected works, about, credits.
+  const [tab, setTab] = useState<"works" | "about" | "credits">("works");
   const [noteTarget, setNoteTarget] = useState<PeopleWorkEntry | null>(null);
   const [noteText, setNoteText] = useState("");
   const [noteBusy, setNoteBusy] = useState(false);
@@ -195,9 +197,29 @@ export default function PeopleScreen() {
           />
         ) : null}
       </View>
-      {profile.bio ? <Text style={styles.bio}>{profile.bio}</Text> : null}
-      {grid(t("watch.director"), directed)}
-      {grid(t("watch.castCrew"), credited)}
+      <View style={styles.tabs}>
+        {(
+          [
+            { id: "works", label: `${ui("Selected works")} ${directed.length}` },
+            { id: "about", label: appText(locale, "profileAbout") },
+            { id: "credits", label: `${t("watch.tabs.credits")} ${credited.length}` },
+          ] as const
+        ).map((x) => (
+          <Pressable key={x.id} onPress={() => setTab(x.id)} style={[styles.tab, tab === x.id && styles.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: tab === x.id }}>
+            <Text style={[styles.tabText, tab === x.id && { color: colors.ink }]}>{x.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+      {tab === "about" ? (
+        <View style={{ gap: space(3), marginTop: space(5) }}>
+          {profile.bio ? <Text style={styles.bio}>{profile.bio}</Text> : <Text style={styles.note}>{profile.headline ?? ""}</Text>}
+          {profile.schoolName ? <Text style={styles.note}>{profile.schoolName}</Text> : null}
+        </View>
+      ) : tab === "credits" ? (
+        grid(t("watch.castCrew"), credited) ?? <Text style={[styles.note, { marginTop: space(6) }]}>—</Text>
+      ) : (
+        grid(t("watch.director"), directed) ?? <Text style={[styles.note, { marginTop: space(6) }]}>—</Text>
+      )}
       {user && !viewer?.isSelf ? (
         <Text style={styles.block} accessibilityRole="button" onPress={block}>
           {appText(locale, "block")}
@@ -227,6 +249,10 @@ export default function PeopleScreen() {
 
 const styles = StyleSheet.create({
   header: { alignItems: "center", gap: space(1) },
+  tabs: { flexDirection: "row", gap: space(2), marginTop: space(7), borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line, paddingBottom: space(3) },
+  tab: { paddingHorizontal: space(3), paddingVertical: space(2), borderRadius: 999, borderWidth: 1, borderColor: colors.line },
+  tabOn: { borderColor: colors.glow, backgroundColor: "rgba(26,72,108,0.45)" },
+  tabText: { ...type.small, color: colors.ink3 },
   banner: { height: 120, borderRadius: radius.card, backgroundColor: colors.card },
   online: { position: "absolute", right: 4, bottom: 4, width: 16, height: 16, borderRadius: 8, backgroundColor: colors.success, borderWidth: 2, borderColor: colors.bg },
   tags: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: space(2), marginTop: space(2) },
