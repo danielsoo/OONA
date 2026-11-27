@@ -9,6 +9,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider, useAuth } from "~/lib/auth";
 import { LocaleProvider } from "~/lib/locale";
 import { usePushNotifications } from "~/lib/push";
+import { UnreadProvider } from "~/lib/unread";
 import { colors, fonts } from "~/theme";
 
 void SplashScreen.preventAutoHideAsync();
@@ -85,8 +86,10 @@ export default function RootLayout() {
       <ThemeProvider value={navTheme}>
         <LocaleProvider>
           <AuthProvider>
-            <StatusBar style="light" />
-            <RootStack />
+            <UnreadProvider>
+              <StatusBar style="light" />
+              <RootStack />
+            </UnreadProvider>
           </AuthProvider>
         </LocaleProvider>
       </ThemeProvider>

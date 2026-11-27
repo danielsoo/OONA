@@ -7,6 +7,7 @@ import type { ColorValue } from "react-native";
 import { Avatar } from "~/components/ui";
 import { useAuth } from "~/lib/auth";
 import { useLocale } from "~/lib/locale";
+import { useUnread } from "~/lib/unread";
 import { colors, fonts } from "~/theme";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
@@ -21,6 +22,7 @@ function icon(outline: IconName, filled: IconName) {
 function HeaderActions() {
   const { t } = useLocale();
   const { user, profile } = useAuth();
+  const unread = useUnread();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 18, marginRight: 16 }}>
       <Pressable accessibilityLabel={t("nav.search")} onPress={() => router.push("/search")} hitSlop={8}>
@@ -28,6 +30,7 @@ function HeaderActions() {
       </Pressable>
       <Pressable accessibilityLabel={t("topBar.notifications")} onPress={() => router.push("/notifications")} hitSlop={8}>
         <Ionicons name="notifications-outline" size={22} color={colors.ink} />
+        {unread.notifications > 0 ? <View style={badge} accessibilityLabel={String(unread.notifications)} /> : null}
       </Pressable>
       <Pressable accessibilityLabel={t("nav.me")} onPress={() => router.push("/me")} hitSlop={8}>
         {user ? (
@@ -39,6 +42,8 @@ function HeaderActions() {
     </View>
   );
 }
+
+const badge = { position: "absolute" as const, top: -1, right: -2, width: 9, height: 9, borderRadius: 5, backgroundColor: colors.link, borderWidth: 1.5, borderColor: colors.bg };
 
 function BackButton() {
   return (
