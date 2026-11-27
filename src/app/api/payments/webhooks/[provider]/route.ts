@@ -3,6 +3,7 @@ import {
   handleStripeWebhookEvent,
   verifyStripeWebhook,
 } from "@/lib/payments/providers/stripe/webhook";
+import { handlePaymentWebhookRequest } from "@/lib/payments/webhook-request";
 
 export const runtime = "nodejs";
 
@@ -16,16 +17,8 @@ export async function POST(
     return NextResponse.json({ error: "provider_not_supported", provider }, { status: 404 });
   }
 
-  const rawBody = await request.text();
-  const signature = request.headers.get("stripe-signature");
-
-  try {
-    const event = await verifyStripeWebhook(rawBody, signature);
-    const { handled } = await handleStripeWebhookEvent(event);
-    return NextResponse.json({ received: true, handled });
-  } catch (e) {
-    const message = e instanceof Error ? e.message : "webhook_error";
-    console.error("[payments/webhook/stripe]", message);
-    return NextResponse.json({ error: message }, { status: 400 });
-  }
+  return handlePaymentWebhookRequest(request, "stripe-signature", {
+    verify: verifyStripeWebhook,
+    handle: handleStripeWebhookEvent,
+  });
 }

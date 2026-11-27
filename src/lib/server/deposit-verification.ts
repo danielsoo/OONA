@@ -1,68 +1,36 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { getAdminAuth, getAdminDb } from "@/lib/server/firebase-admin";
 import { DEPOSIT_VERIFIED_CLAIM } from "@/lib/payments/constants";
-import type { PaymentProviderId } from "@/lib/payments/types";
+import {
+  grantDepositWith,
+  type DepositGrantDeps,
+  type GrantDepositInput,
+  type GrantDepositResult,
+} from "@/lib/server/deposit-grant";
 
-export type GrantDepositInput = {
-  uid: string;
-  provider: PaymentProviderId;
-  providerEventId: string;
-  amountMinor?: number;
-  currency?: string;
-};
+export type { GrantDepositInput, GrantDepositResult };
 
 /**
- * Idempotent: same providerEventId will not double-grant.
- * Only call from verified payment webhooks (never from client).
+ * Idempotent: the same providerEventId is recorded once, and the upload claim is set whenever it
+ * is missing, including on a redelivery after an earlier attempt failed to set it (see
+ * deposit-grant.ts). Only call from verified payment webhooks (never from client).
  */
-export async function grantDepositVerified(input: GrantDepositInput): Promise<"granted" | "already_processed"> {
+export async function grantDepositVerified(input: GrantDepositInput): Promise<GrantDepositResult> {
   const auth = getAdminAuth();
   const db = getAdminDb();
   if (!auth || !db) {
     throw new Error("Firebase Admin not configured");
   }
-
-  const eventRef = db.collection("paymentEvents").doc(input.providerEventId);
-
-  const result = await db.runTransaction(async (tx) => {
-    const existing = await tx.get(eventRef);
-    if (existing.exists) {
-      return "already_processed" as const;
-    }
-
-    tx.set(eventRef, {
-      uid: input.uid,
-      provider: input.provider,
-      providerEventId: input.providerEventId,
-      amountMinor: input.amountMinor ?? null,
-      currency: input.currency ?? null,
-      processedAt: FieldValue.serverTimestamp(),
-    });
-
-    tx.set(
-      db.collection("users").doc(input.uid).collection("private").doc("billing"),
-      {
-        depositVerified: true,
-        provider: input.provider,
-        lastProviderEventId: input.providerEventId,
-        updatedAt: FieldValue.serverTimestamp(),
-      },
-      { merge: true }
-    );
-
-    return "granted" as const;
-  });
-
-  if (result === "granted") {
-    const user = await auth.getUser(input.uid);
-    const existing = (user.customClaims ?? {}) as Record<string, unknown>;
-    await auth.setCustomUserClaims(input.uid, {
-      ...existing,
-      [DEPOSIT_VERIFIED_CLAIM]: true,
-    });
-  }
-
-  return result;
+  return grantDepositWith(
+    {
+      // The Admin SDK's Firestore and Auth, seen through the slice grantDepositWith uses.
+      db: db as unknown as DepositGrantDeps["db"],
+      auth,
+      claim: DEPOSIT_VERIFIED_CLAIM,
+      now: () => FieldValue.serverTimestamp(),
+    },
+    input
+  );
 }
 
 export async function hasDepositVerifiedClaim(uid: string): Promise<boolean> {
