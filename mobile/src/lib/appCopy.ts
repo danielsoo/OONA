@@ -20,6 +20,7 @@ const appCopy = {
   changePhoto: { en: "Change photo", ko: "사진 바꾸기", ja: "写真を変更" },
   myProfile: { en: "My profile", ko: "내 프로필", ja: "マイプロフィール" },
   signOut: { en: "Sign out", ko: "로그아웃", ja: "ログアウト" },
+  handleLabel: { en: "Handle (@id), set once", ko: "아이디(@handle), 한 번만 정할 수 있어요", ja: "ID（@handle）、一度だけ設定できます" },
   depositRequired: {
     en: "Uploading needs the uploader deposit to be completed first. Please complete it on the OONA website, then try again.",
     ko: "업로드하려면 먼저 업로더 보증금을 완료해야 해요. OONA 웹사이트에서 완료한 뒤 다시 시도해 주세요.",

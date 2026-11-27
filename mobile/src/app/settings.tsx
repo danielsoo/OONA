@@ -1,19 +1,21 @@
 import * as ImagePicker from "expo-image-picker";
 import { router, Stack } from "expo-router";
-import { doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { LOCALES } from "@/i18n";
+import { getHandleErrorMessage, getHandleValidationError, mapHandleApiError, sanitizeHandleInput } from "@/lib/handle";
 import { isValidProfileLinkInput } from "@/lib/profileLink";
+import { AvatarPicker } from "~/components/AvatarPicker";
 import { ChangeRequestSection } from "~/components/ChangeRequestSection";
 import { SignInPrompt } from "~/components/SignInPrompt";
 import { Avatar, Button, Loading } from "~/components/ui";
-import { apiFetch } from "~/lib/api";
+import { ApiError, apiFetch } from "~/lib/api";
 import { appText } from "~/lib/appCopy";
 import { useAuth } from "~/lib/auth";
-import { db, storage } from "~/lib/firebase";
+import { storage } from "~/lib/firebase";
 import { useLocale } from "~/lib/locale";
+import { unregisterPush } from "~/lib/push";
 import { useApi } from "~/lib/useApi";
 import { colors, radius, space, type } from "~/theme";
 
@@ -22,6 +24,7 @@ type ProfessionalProfile = {
   bio: string | null;
   isDiscoverable: boolean;
   openToCollaborate: boolean;
+  collaborationNote?: string | null;
   avatarUrl?: string | null;
   handle: string | null;
   displayName: string;
@@ -31,21 +34,25 @@ type ProfessionalProfile = {
 };
 
 /**
- * Settings and public profile (website /settings and /account/profile):
- * photo, headline, bio, link, visibility, language, identity change
- * requests, account deletion.
+ * Settings (website /settings and /account), in the website's groups: who you are, your public
+ * profile, preferences, and signing out and leaving.
  */
 export default function SettingsScreen() {
-  const { user, profile, refreshGate } = useAuth();
-  const { t, locale, setLocale } = useLocale();
+  const { user, profile, refreshGate, signOut } = useAuth();
+  const { t, ui, locale, setLocale } = useLocale();
   const loaded = useApi(user ? `pro-profile:${user.uid}` : null, () =>
     apiFetch<ProfessionalProfile>("/api/me/professional-profile", { auth: "required" })
   );
   const [headline, setHeadline] = useState("");
   const [bio, setBio] = useState("");
+  const [handle, setHandle] = useState("");
+  const [handleError, setHandleError] = useState<string | null>(null);
   const [discoverable, setDiscoverable] = useState(true);
   const [openToCollab, setOpenToCollab] = useState(false);
+  const [collabNote, setCollabNote] = useState("");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
   const [profileLink, setProfileLink] = useState("");
@@ -57,17 +64,30 @@ export default function SettingsScreen() {
     setProfileLink(loaded.data.profileLink ?? "");
     setDiscoverable(loaded.data.isDiscoverable);
     setOpenToCollab(loaded.data.openToCollaborate);
+    setCollabNote(loaded.data.collaborationNote ?? "");
     setAvatarUrl(loaded.data.avatarUrl ?? user?.photoURL ?? null);
   }, [loaded.data, user?.photoURL]);
 
   if (!user) return <SignInPrompt />;
   if (loaded.loading && !loaded.data) return <Loading />;
+  // No handle yet: it can be set here once, as on the website; after that only by request.
+  const canSetHandle = !!loaded.data && !loaded.data.handle;
 
-  async function changePhoto() {
-    if (!user || !storage || !db) return;
+  /** The picture goes through the same PATCH as the website, which checks it is the user's own upload or a preset. */
+  async function saveAvatar(url: string) {
+    await apiFetch("/api/me/professional-profile", { method: "PATCH", auth: "required", json: { avatarUrl: url } });
+    setAvatarUrl(url);
+    setPickerOpen(false);
+    await refreshGate();
+    setMessage({ text: t("profile.photo.photoUpdated"), ok: true });
+  }
+
+  async function uploadPhoto() {
+    if (!user || !storage) return;
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: "images", allowsEditing: true, aspect: [1, 1], quality: 0.85 });
     const asset = result.canceled ? null : result.assets[0];
     if (!asset) return;
+    setPhotoBusy(true);
     try {
       // Same Storage path as the website's uploadUserProfileAvatar.
       const ext = (asset.fileName?.split(".").pop() ?? "jpg").toLowerCase();
@@ -75,12 +95,22 @@ export default function SettingsScreen() {
       const storageRef = ref(storage, `users/${user.uid}/profile/avatar.${safeExt}`);
       const blob = await (await fetch(asset.uri)).blob();
       await uploadBytes(storageRef, blob, { contentType: asset.mimeType ?? "image/jpeg" });
-      const url = await getDownloadURL(storageRef);
-      // Same as the website's persistUserProfileAvatarUrl: the client writes users/{uid}.avatarUrl.
-      await setDoc(doc(db, "users", user.uid), { avatarUrl: url, updatedAt: serverTimestamp() }, { merge: true });
-      setAvatarUrl(url);
-    } catch (err) {
-      setMessage({ text: (err as Error).message, ok: false });
+      await saveAvatar(await getDownloadURL(storageRef));
+    } catch {
+      setMessage({ text: t("profile.photo.uploadFailed"), ok: false });
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+
+  async function pickPreset(src: string) {
+    setPhotoBusy(true);
+    try {
+      await saveAvatar(src);
+    } catch {
+      setMessage({ text: t("profile.photo.uploadFailed"), ok: false });
+    } finally {
+      setPhotoBusy(false);
     }
   }
 
@@ -89,18 +119,37 @@ export default function SettingsScreen() {
       setMessage({ text: t("profile.edit.profileLinkInvalid"), ok: false });
       return;
     }
+    const newHandle = canSetHandle ? handle.trim() : "";
+    if (newHandle) {
+      const invalid = getHandleValidationError(newHandle, t);
+      if (invalid) {
+        setHandleError(invalid);
+        return;
+      }
+    }
     setSaving(true);
     setMessage(null);
+    setHandleError(null);
     try {
       await apiFetch("/api/me/professional-profile", {
         method: "PATCH",
         auth: "required",
-        json: { headline, bio, profileLink: profileLink.trim() || null, isDiscoverable: discoverable, openToCollaborate: openToCollab },
+        json: {
+          ...(newHandle ? { handle: newHandle } : {}),
+          headline,
+          bio,
+          profileLink: profileLink.trim() || null,
+          isDiscoverable: discoverable,
+          openToCollaborate: openToCollab,
+          collaborationNote: openToCollab ? collabNote : "",
+        },
       });
-      await refreshGate();
+      await Promise.all([refreshGate(), loaded.refresh()]);
       setMessage({ text: t("profile.edit.saved"), ok: true });
     } catch (err) {
-      setMessage({ text: (err as Error).message, ok: false });
+      const handleCode = err instanceof ApiError ? mapHandleApiError(err.code) : null;
+      if (handleCode) setHandleError(getHandleErrorMessage(handleCode, t));
+      else setMessage({ text: (err as Error).message, ok: false });
     } finally {
       setSaving(false);
     }
@@ -113,14 +162,42 @@ export default function SettingsScreen() {
   return (
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: space(4), gap: space(3), paddingBottom: space(12) }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: t("settings.title") }} />
+      <AvatarPicker
+        visible={pickerOpen}
+        current={avatarUrl}
+        busy={photoBusy}
+        onUpload={uploadPhoto}
+        onPick={pickPreset}
+        onClose={() => setPickerOpen(false)}
+      />
 
-      <Pressable onPress={changePhoto} style={{ alignItems: "center", gap: space(2), marginBottom: space(2) }}>
-        <Avatar uri={avatarUrl} name={user.displayName ?? "?"} size={88} />
+      {/* Who you are: the profile others see, and the names on your credits. */}
+      <Text style={styles.group}>{ui("Who you are")}</Text>
+      <Pressable onPress={() => setPickerOpen(true)} style={{ alignItems: "center", gap: space(2), marginBottom: space(2) }} accessibilityRole="button">
+        <Avatar uri={avatarUrl} name={loaded.data?.displayName || user.displayName || "?"} size={88} />
         <Text style={styles.link}>{appText(locale, "changePhoto")}</Text>
       </Pressable>
 
-      <Text style={styles.section}>{t("profile.edit.aboutTitle")}</Text>
-      <Text style={styles.hint}>{t("profile.edit.aboutHint")}</Text>
+      {canSetHandle ? (
+        <>
+          <Text style={styles.label}>{appText(locale, "handleLabel")}</Text>
+          <TextInput
+            value={handle}
+            onChangeText={(v) => {
+              setHandle(sanitizeHandleInput(v));
+              setHandleError(null);
+            }}
+            placeholder="handle"
+            placeholderTextColor={colors.ink4}
+            autoCapitalize="none"
+            autoCorrect={false}
+            maxLength={30}
+            style={[styles.input, handleError ? { borderColor: colors.destructive } : null]}
+          />
+          <Text style={[styles.hint, handleError ? { color: colors.destructive } : null]}>{handleError ?? t("profile.edit.handleHint")}</Text>
+        </>
+      ) : null}
+
       <Text style={styles.label}>{t("profile.edit.headline")}</Text>
       <TextInput value={headline} onChangeText={setHeadline} placeholder={t("profile.edit.headlinePlaceholder")} placeholderTextColor={colors.ink4} maxLength={200} style={styles.input} />
       <Text style={styles.label}>{t("profile.edit.bio")}</Text>
@@ -147,6 +224,7 @@ export default function SettingsScreen() {
       />
       <Text style={styles.hint}>{t("profile.edit.profileLinkHint")}</Text>
 
+      {/* Who can find you, and whether you're looking. */}
       <Text style={[styles.section, { marginTop: space(4) }]}>{t("profile.edit.boothTitle")}</Text>
       <Text style={styles.hint}>{t("profile.edit.boothHint")}</Text>
       <View style={styles.switchRow}>
@@ -157,6 +235,16 @@ export default function SettingsScreen() {
         <Text style={styles.switchLabel}>{t("profile.edit.openToCollaborate")}</Text>
         <Switch value={openToCollab} onValueChange={setOpenToCollab} trackColor={{ true: colors.accent }} />
       </View>
+      {openToCollab ? (
+        <TextInput
+          value={collabNote}
+          onChangeText={setCollabNote}
+          placeholder={t("profile.edit.collaborationNotePlaceholder")}
+          placeholderTextColor={colors.ink4}
+          maxLength={200}
+          style={styles.input}
+        />
+      ) : null}
 
       {message ? <Text style={[styles.hint, { color: message.ok ? colors.success : colors.destructive }]}>{message.text}</Text> : null}
       <Button label={t("profile.edit.save")} loading={saving} onPress={save} />
@@ -165,7 +253,25 @@ export default function SettingsScreen() {
       <Text style={styles.hint}>{t("portfolio.share.hint")}</Text>
       <Button variant="secondary" label={t("portfolio.share.title")} onPress={() => router.push("/portfolio-links")} />
 
-      <Text style={[styles.section, { marginTop: space(6) }]}>{t("settings.language")}</Text>
+      <ChangeRequestSection
+        kind="displayName"
+        currentValue={loaded.data?.displayName}
+        pending={loaded.data?.displayNameChangeRequest}
+        onSubmitted={afterRequest}
+      />
+      {canSetHandle ? null : (
+        <ChangeRequestSection kind="handle" currentValue={loaded.data?.handle} pending={loaded.data?.handleChangeRequest} onSubmitted={afterRequest} />
+      )}
+      <ChangeRequestSection
+        kind="director"
+        currentValue={profile?.defaultDirectorName}
+        pending={profile?.directorNameChangeRequest}
+        onSubmitted={afterRequest}
+      />
+
+      {/* How the app behaves for you. */}
+      <Text style={[styles.group, styles.groupGap]}>{ui("Preferences")}</Text>
+      <Text style={styles.section}>{t("settings.language")}</Text>
       <Text style={styles.hint}>{t("settings.languageHint")}</Text>
       <View style={styles.segment}>
         {LOCALES.map((l) => (
@@ -175,28 +281,25 @@ export default function SettingsScreen() {
         ))}
       </View>
 
-      <ChangeRequestSection
-        kind="displayName"
-        currentValue={loaded.data?.displayName}
-        pending={loaded.data?.displayNameChangeRequest}
-        onSubmitted={afterRequest}
+      <Text style={[styles.group, styles.groupGap]}>{ui("Signing out and leaving")}</Text>
+      <Button
+        variant="secondary"
+        label={appText(locale, "signOut")}
+        onPress={async () => {
+          await unregisterPush();
+          await signOut();
+          router.replace("/");
+        }}
       />
-      <ChangeRequestSection kind="handle" currentValue={loaded.data?.handle} pending={loaded.data?.handleChangeRequest} onSubmitted={afterRequest} />
-      <ChangeRequestSection
-        kind="director"
-        currentValue={profile?.defaultDirectorName}
-        pending={profile?.directorNameChangeRequest}
-        onSubmitted={afterRequest}
-      />
-
-      <Text style={[styles.section, { marginTop: space(6) }]}>{t("settings.accountSection")}</Text>
-      <Text style={styles.hint}>{t("settings.deleteAccount.hint")}</Text>
+      <Text style={[styles.hint, { marginTop: space(3) }]}>{t("settings.deleteAccount.hint")}</Text>
       <Button variant="secondary" label={t("settings.deleteAccount.link")} onPress={() => router.push("/delete-account")} />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  group: { ...type.eyebrow, color: colors.eyebrow, marginTop: space(2) },
+  groupGap: { marginTop: space(8) },
   section: { ...type.h3, color: colors.ink },
   label: { ...type.small, color: colors.ink2, marginTop: space(2) },
   hint: { ...type.small, color: colors.ink3 },
