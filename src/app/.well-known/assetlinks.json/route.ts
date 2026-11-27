@@ -11,7 +11,7 @@ export function GET() {
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
-  const packageName = process.env.ANDROID_PACKAGE_NAME?.trim() || "com.xiio.oona";
+  const packageName = process.env.ANDROID_PACKAGE_NAME?.trim() || "com.oona.app";
   const statements = fingerprints.length
     ? [
         {

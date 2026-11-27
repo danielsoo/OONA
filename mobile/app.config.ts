@@ -56,7 +56,7 @@ const config: ExpoConfig = {
   backgroundColor: "#07111b",
   ios: {
     // Store identifier: cannot change after the first App Store upload.
-    bundleIdentifier: "com.xiio.oona",
+    bundleIdentifier: "com.oona.app",
     supportsTablet: true,
     usesAppleSignIn: true,
     associatedDomains: [`applinks:${appLinkHost}`],
@@ -64,7 +64,7 @@ const config: ExpoConfig = {
   },
   android: {
     // Store identifier: cannot change after the first Play upload.
-    package: "com.xiio.oona",
+    package: "com.oona.app",
     adaptiveIcon: {
       backgroundColor: "#07111b",
       foregroundImage: "./assets/android-icon-foreground.png",
