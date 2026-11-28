@@ -31,8 +31,8 @@ const GOOGLE_IOS_CLIENT_ID = "851921350051-ft8mnl8givsd7mgbgr1h7jkq8l06aurv.apps
 
 export const googleSignInConfig = {
   /** Firebase > Authentication > Google > Web SDK configuration > Web client ID. */
-  webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
+  webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || "851921350051-elbrq16sht3ngike43820sniojpmo5f0.apps.googleusercontent.com",
   iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID || GOOGLE_IOS_CLIENT_ID,
-  /** Firebase needs an ID token for the web client, so Google sign-in waits for that ID. */
-  enabled: Boolean(process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID),
+  /** The native module is linked by the config plugin, which app.config.ts always adds now. */
+  enabled: true,
 };
