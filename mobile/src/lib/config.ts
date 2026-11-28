@@ -9,16 +9,22 @@ export function siteAssetUri(uri: string): string {
   return uri.startsWith("/") && !uri.startsWith("//") ? `${API_BASE_URL}${uri}` : uri;
 }
 
+/**
+ * The website's Firebase web app (project xiio-9d86b, "XIIO" web app in the Firebase console),
+ * so the app signs in to the same accounts. These are public: the website ships the same values
+ * in its pages. EXPO_PUBLIC_* variables override them (for another project).
+ */
 export const firebaseConfig = {
-  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID,
+  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY || "AIzaSyABisw0KcR0mAy5w7TOBZeQkouy0NLxWz4",
+  authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN || "xiio-9d86b.firebaseapp.com",
+  projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID || "xiio-9d86b",
+  storageBucket: process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET || "xiio-9d86b.firebasestorage.app",
+  messagingSenderId: process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "851921350051",
+  appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID || "1:851921350051:web:cd1c68f21f90e2a1a97e16",
 };
 
-export const firestoreDatabaseId = process.env.EXPO_PUBLIC_FIREBASE_FIRESTORE_DATABASE_ID?.trim() || undefined;
+/** The website's named Firestore database ("xiio", docs/school-email-registry.md). */
+export const firestoreDatabaseId = process.env.EXPO_PUBLIC_FIREBASE_FIRESTORE_DATABASE_ID?.trim() || "xiio";
 
 export const googleSignInConfig = {
   webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
