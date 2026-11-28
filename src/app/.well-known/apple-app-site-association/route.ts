@@ -9,7 +9,7 @@ const APP_LINK_PATHS = ["/watch/*", "/people/*", "/collab-invite/*", "/messages/
 
 export function GET() {
   const teamId = process.env.APPLE_TEAM_ID?.trim();
-  const bundleId = process.env.APPLE_BUNDLE_ID?.trim() || "com.oona.app";
+  const bundleId = process.env.APPLE_BUNDLE_ID?.trim() || "com.younsoopark.oona";
   const details = teamId ? [{ appIDs: [`${teamId}.${bundleId}`], components: APP_LINK_PATHS.map((p) => ({ "/": p })) }] : [];
   return NextResponse.json(
     { applinks: { details } },

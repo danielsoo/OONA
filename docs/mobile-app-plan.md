@@ -30,7 +30,7 @@ Expo Go로는 실행되지 않는다. Google 로그인과 Apple 로그인이 네
 | `mobile/src/lib/auth.tsx` | 이메일, Google, Apple 로그인 |
 | `mobile/src/lib/locale.tsx` | 웹과 같은 번역 사전, 기기 언어 기본값 |
 | `mobile/src/theme.ts` | 웹 디자인 토큰(`tailwind.config.ts`)과 같은 색과 글자 크기 |
-| `mobile/app.config.ts` | 앱 이름, 번들 ID `com.oona.app`, 아이콘, 권한 문구 |
+| `mobile/app.config.ts` | 앱 이름, 번들 ID `com.younsoopark.oona`, 아이콘, 권한 문구 |
 
 ## 화면 이전 현황
 
@@ -98,7 +98,7 @@ Expo Go로는 실행되지 않는다. Google 로그인과 Apple 로그인이 네
 ## 스토어 제출 전에 필요한 것
 
 1. **계정**: Apple Developer Program(연 $99), Google Play Console(1회 $25). 가격과 조건은 가입할 때 확인한다.
-2. **Firebase 콘솔에 앱 등록**: iOS·Android 앱으로 각각 등록한다(번들 ID `com.oona.app`).
+2. **Firebase 콘솔에 앱 등록**: iOS·Android 앱으로 각각 등록한다(번들 ID `com.younsoopark.oona`).
    - Google 로그인: `.env.example`의 `EXPO_PUBLIC_GOOGLE_*` 값을 채운다.
    - Android: SHA-1을 등록한다.
    - Apple 로그인: Firebase에서 Apple 로그인을 켜고, Apple Developer에서 Sign in with Apple을 켠다.
@@ -110,4 +110,4 @@ Expo Go로는 실행되지 않는다. Google 로그인과 Apple 로그인이 네
    - 신고·차단 (사용자 콘텐츠 앱 규정): 시청 화면의 신고, 프로필의 차단 (완료)
    - 개인정보처리방침 공개 URL (`docs/privacy-policy-draft.md`를 확정해서 공개)
    - 심사용 데모 계정
-5. **번들 ID `com.oona.app`**: 확정. 첫 업로드 뒤에는 바꿀 수 없다.
+5. **번들 ID `com.younsoopark.oona`**: 확정. 첫 업로드 뒤에는 바꿀 수 없다.
