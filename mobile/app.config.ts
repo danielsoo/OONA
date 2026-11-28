@@ -82,8 +82,9 @@ const config: ExpoConfig = {
     ],
   },
   plugins,
-  // Set by `eas init` (needed for push tokens); EAS_PROJECT_ID overrides.
-  extra: process.env.EAS_PROJECT_ID ? { eas: { projectId: process.env.EAS_PROJECT_ID } } : undefined,
+  // The EAS project @yountory/oona (builds and push tokens); EAS_PROJECT_ID overrides.
+  owner: "yountory",
+  extra: { eas: { projectId: process.env.EAS_PROJECT_ID || "a6163e1e-1116-4ca7-8cf5-06b998516e9a" } },
   experiments: {
     typedRoutes: true,
   },
