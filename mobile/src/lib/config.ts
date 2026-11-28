@@ -26,9 +26,13 @@ export const firebaseConfig = {
 /** The website's named Firestore database ("xiio", docs/school-email-registry.md). */
 export const firestoreDatabaseId = process.env.EXPO_PUBLIC_FIREBASE_FIRESTORE_DATABASE_ID?.trim() || "xiio";
 
+/** The "OONA iOS" app in the same Firebase project (GoogleService-Info.plist); public identifiers. */
+const GOOGLE_IOS_CLIENT_ID = "851921350051-ft8mnl8givsd7mgbgr1h7jkq8l06aurv.apps.googleusercontent.com";
+
 export const googleSignInConfig = {
+  /** Firebase > Authentication > Google > Web SDK configuration > Web client ID. */
   webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
-  iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
-  /** The native module is only linked when the iOS URL scheme was set at build time. */
-  enabled: Boolean(process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID && process.env.EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME),
+  iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID || GOOGLE_IOS_CLIENT_ID,
+  /** Firebase needs an ID token for the web client, so Google sign-in waits for that ID. */
+  enabled: Boolean(process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID),
 };

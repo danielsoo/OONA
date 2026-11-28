@@ -8,7 +8,9 @@ import type { ExpoConfig } from "expo/config";
  * scheme from GoogleService-Info.plist, so it is only added once that value
  * is set; until then Google sign-in is hidden in the app.
  */
-const googleIosUrlScheme = process.env.EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME;
+// REVERSED_CLIENT_ID of the "OONA iOS" app in GoogleService-Info.plist (a public identifier).
+const googleIosUrlScheme =
+  process.env.EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME || "com.googleusercontent.apps.851921350051-ft8mnl8givsd7mgbgr1h7jkq8l06aurv";
 /** Website host whose links open the app (served files: src/app/.well-known/*). */
 const appLinkHost = process.env.APP_LINK_HOST || "xiio.vercel.app";
 // Trailing slashes: Android matches by prefix, so "/p" alone would also catch "/people" or "/privacy".
