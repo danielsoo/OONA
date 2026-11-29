@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { formatLoginErrorMessage } from "@/lib/authErrors";
+import { GoogleIcon, KakaoIcon, NaverIcon } from "~/components/SocialIcons";
 import { Button, Message } from "~/components/ui";
 import type { SignInMethod } from "@/lib/lastSignInMethod";
 import { EMAIL_NOT_VERIFIED, useAuth } from "~/lib/auth";
@@ -107,6 +108,7 @@ export default function LoginScreen() {
           <Button
             variant="secondary"
             label={t("auth.login.google")}
+            icon={<GoogleIcon />}
             loading={busy === "google"}
             onPress={() => run("google", signInWithGoogle, "auth.login.errorGoogleFailed")}
           />
@@ -116,6 +118,7 @@ export default function LoginScreen() {
           <Button
             variant="secondary"
             label={t("auth.login.kakao")}
+            icon={<KakaoIcon />}
             loading={busy === "kakao"}
             onPress={() => run("kakao", () => signInWithSocialWeb("kakao"))}
           />
@@ -124,6 +127,7 @@ export default function LoginScreen() {
           <Button
             variant="secondary"
             label={t("auth.login.naver")}
+            icon={<NaverIcon />}
             loading={busy === "naver"}
             onPress={() => run("naver", () => signInWithSocialWeb("naver"))}
           />

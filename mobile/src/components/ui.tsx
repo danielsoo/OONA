@@ -20,8 +20,11 @@ export function Button({
   disabled,
   loading,
   style,
+  icon,
 }: {
   label: string;
+  /** A logo before the label, as on the sign-in buttons. */
+  icon?: ReactNode;
   onPress: () => void;
   variant?: "primary" | "secondary";
   disabled?: boolean;
@@ -44,7 +47,10 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={colors.ink} />
       ) : (
-        <Text style={[styles.buttonLabel, !primary && { color: colors.ink }]}>{label}</Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+          {icon}
+          <Text style={[styles.buttonLabel, !primary && { color: colors.ink }]}>{label}</Text>
+        </View>
       )}
     </Pressable>
   );
