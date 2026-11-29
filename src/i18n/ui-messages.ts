@@ -4,6 +4,10 @@ export const uiMessages: Record<string, readonly [string, string]> = {
     "계정 및 설정",
     "アカウントと設定"
   ],
+  "last used": [
+    "최근 사용",
+    "前回使用"
+  ],
   "back to home": [
     "홈으로 돌아가기",
     "ホームに戻る"

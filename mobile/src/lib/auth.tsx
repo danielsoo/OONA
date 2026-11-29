@@ -20,6 +20,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { Platform } from "react-native";
 import { isEmailPasswordUser, isOAuthProfileUser } from "@/lib/authProviders";
 import type { SignupProfile, UserProfileDoc } from "@/types/user";
+import { saveLastSignIn } from "~/lib/lastSignIn";
 import { API_BASE_URL, googleSignInConfig } from "~/lib/config";
 import { auth } from "~/lib/firebase";
 import { fetchProfileStatus, saveSignupProfile, type ProfileStatus } from "~/lib/profile";
@@ -138,6 +139,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           await firebaseSignOut(auth);
           throw new Error(EMAIL_NOT_VERIFIED);
         }
+        saveLastSignIn("email");
       },
       async signUpWithEmail(email, password, profile) {
         if (!auth) throw new Error("FIREBASE_NOT_CONFIGURED");
@@ -184,6 +186,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const idToken = response.data.idToken;
         if (!idToken) throw new Error("GOOGLE_NO_ID_TOKEN");
         await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
+        saveLastSignIn("google");
       },
       async signInWithApple() {
         if (!auth) throw new Error("FIREBASE_NOT_CONFIGURED");
@@ -200,6 +203,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!result.identityToken) throw new Error("APPLE_NO_ID_TOKEN");
         const credential = new OAuthProvider("apple.com").credential({ idToken: result.identityToken, rawNonce });
         await signInWithCredential(auth, credential);
+        saveLastSignIn("apple");
       },
       async signInWithSocialWeb(provider) {
         if (!auth) throw new Error("FIREBASE_NOT_CONFIGURED");
@@ -212,6 +216,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const token = typeof queryParams?.token === "string" ? queryParams.token : null;
         if (!token) throw new Error(`SOCIAL_${String(queryParams?.error ?? "auth_failed")}`);
         await signInWithCustomToken(auth, token);
+        saveLastSignIn(provider);
       },
       async signOut() {
         if (!auth) return;

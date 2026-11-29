@@ -4,6 +4,8 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { signInWithCustomToken } from "firebase/auth";
+import { parseSignInMethod } from "@/lib/lastSignInMethod";
+import { saveLastSignIn } from "@/lib/lastSignInStore";
 import { auth } from "@/lib/firebase";
 import { applyAuthPersistence } from "@/lib/authPersistence";
 import { routeAfterAuth } from "@/lib/postAuthRoute";
@@ -41,6 +43,9 @@ function AuthCallbackInner() {
       try {
         await applyAuthPersistence(true);
         await signInWithCustomToken(auth, token);
+        // Kakao and Naver come back here; which one was noted before leaving (AuthContext).
+        const via = parseSignInMethod(window.sessionStorage.getItem("lastSocialProvider"));
+        if (via) saveLastSignIn(via);
         const uid = auth.currentUser?.uid;
         if (!uid) throw new Error("no user");
         if (!cancelled) {

@@ -1,10 +1,12 @@
 import * as AppleAuthentication from "expo-apple-authentication";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { formatLoginErrorMessage } from "@/lib/authErrors";
 import { Button, Message } from "~/components/ui";
+import type { SignInMethod } from "@/lib/lastSignInMethod";
 import { EMAIL_NOT_VERIFIED, useAuth } from "~/lib/auth";
+import { loadLastSignIn } from "~/lib/lastSignIn";
 import { useLocale } from "~/lib/locale";
 import { colors, radius, space, type } from "~/theme";
 
@@ -40,6 +42,21 @@ export default function LoginScreen() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState<"email" | "google" | "apple" | "kakao" | "naver" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // How this phone signed in last time, marked on its button as the website does.
+  const [lastUsed, setLastUsed] = useState<SignInMethod | null>(null);
+  useEffect(() => {
+    void loadLastSignIn().then(setLastUsed);
+  }, []);
+  const mark = (method: SignInMethod, children: ReactNode) => (
+    <View>
+      {children}
+      {lastUsed === method ? (
+        <View style={styles.lastUsed} pointerEvents="none">
+          <Text style={styles.lastUsedText}>{ui("Last used")}</Text>
+        </View>
+      ) : null}
+    </View>
+  );
 
   if (!configured) {
     return <Message title={t("auth.login.errorAdminNotConfigured")} body="EXPO_PUBLIC_FIREBASE_* (.env.local)" />;
@@ -77,7 +94,7 @@ export default function LoginScreen() {
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <Text style={styles.title}>{t("auth.login.title")}</Text>
 
-        {appleAvailable ? (
+        {appleAvailable ? mark("apple",
           <AppleAuthentication.AppleAuthenticationButton
             buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
             buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE}
@@ -86,7 +103,7 @@ export default function LoginScreen() {
             onPress={() => run("apple", signInWithApple, "auth.login.errorAppleFailed")}
           />
         ) : null}
-        {googleAvailable ? (
+        {googleAvailable ? mark("google",
           <Button
             variant="secondary"
             label={t("auth.login.google")}
@@ -95,18 +112,22 @@ export default function LoginScreen() {
           />
         ) : null}
 
-        <Button
-          variant="secondary"
-          label={t("auth.login.kakao")}
-          loading={busy === "kakao"}
-          onPress={() => run("kakao", () => signInWithSocialWeb("kakao"))}
-        />
-        <Button
-          variant="secondary"
-          label={t("auth.login.naver")}
-          loading={busy === "naver"}
-          onPress={() => run("naver", () => signInWithSocialWeb("naver"))}
-        />
+        {mark("kakao",
+          <Button
+            variant="secondary"
+            label={t("auth.login.kakao")}
+            loading={busy === "kakao"}
+            onPress={() => run("kakao", () => signInWithSocialWeb("kakao"))}
+          />
+        )}
+        {mark("naver",
+          <Button
+            variant="secondary"
+            label={t("auth.login.naver")}
+            loading={busy === "naver"}
+            onPress={() => run("naver", () => signInWithSocialWeb("naver"))}
+          />
+        )}
 
         <View style={styles.divider}>
           <View style={styles.rule} />
@@ -139,13 +160,16 @@ export default function LoginScreen() {
         {error ? <Text style={styles.error}>{error}</Text> : null}
         {notice ? <Text style={styles.notice}>{notice}</Text> : null}
 
-        <Button
-          label={busy === "email" ? t("auth.login.submitting") : t("auth.login.submit")}
-          loading={busy === "email"}
-          disabled={!email || !password}
-          onPress={() => run("email", () => signInWithEmail(email, password))}
-          style={{ marginTop: space(2) }}
-        />
+        <View style={{ marginTop: space(2) }}>
+          {mark("email",
+            <Button
+              label={busy === "email" ? t("auth.login.submitting") : t("auth.login.submit")}
+              loading={busy === "email"}
+              disabled={!email || !password}
+              onPress={() => run("email", () => signInWithEmail(email, password))}
+            />
+          )}
+        </View>
 
         <Text
           style={styles.link}
@@ -198,5 +222,17 @@ const styles = StyleSheet.create({
   error: { ...type.small, color: colors.destructive },
   notice: { ...type.small, color: colors.success },
   link: { ...type.small, color: colors.accentHover, paddingVertical: space(2) },
+  lastUsed: {
+    position: "absolute",
+    top: -9,
+    right: 12,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: colors.glow,
+    backgroundColor: colors.bg,
+  },
+  lastUsedText: { ...type.small, fontSize: 10, lineHeight: 13, color: "#bfe6ff" },
   signupRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space(2), marginTop: space(4) },
 });

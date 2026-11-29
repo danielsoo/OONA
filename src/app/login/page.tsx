@@ -16,6 +16,8 @@ import XiioWordmark from "@/components/layout/XiioWordmark";
 import { auth } from "@/lib/firebase";
 import { routeAfterAuth } from "@/lib/postAuthRoute";
 import { loadRememberLogin, saveRememberLogin } from "@/lib/authPersistence";
+import type { SignInMethod } from "@/lib/lastSignInMethod";
+import { loadLastSignIn } from "@/lib/lastSignInStore";
 import { formatLoginErrorMessage } from "@/lib/authErrors";
 import type { SocialProviderKey } from "@/lib/authProviders";
 import { formatSocialAuthError } from "@/lib/socialAuthClient";
@@ -62,6 +64,11 @@ function LoginForm() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
+  // How this device signed in last time, marked on its button (read after the first paint).
+  const [lastUsed, setLastUsed] = useState<SignInMethod | null>(null);
+  useEffect(() => setLastUsed(loadLastSignIn()), []);
+  const lastUsedBadge = (method: SignInMethod) =>
+    lastUsed === method ? <span className={styles.lastUsed}><UiText text={"Last used"} /></span> : null;
 
   useEffect(() => {
     const { remember, email: savedEmail } = loadRememberLogin();
@@ -256,6 +263,7 @@ function LoginForm() {
             <button type="submit" disabled={loading} className={styles.submitButton}>
               <span>{loading ? t("auth.login.submitting") : t("auth.login.submit")}</span>
               <ArrowRightIcon />
+              {lastUsedBadge("email")}
             </button>
           </form>
 
@@ -272,6 +280,7 @@ function LoginForm() {
               onClick={() => void runSocial("google", () => loginWithGoogle(rememberMe))}
               aria-label={_copy("Continue with Google")}
             >
+              {lastUsedBadge("google")}
               <GoogleIcon />
               <span><UiText text={"Continue with Google"} /></span>
             </button>
@@ -281,6 +290,7 @@ function LoginForm() {
               onClick={() => void runSocial("kakao", () => loginWithKakao(rememberMe))}
               aria-label={_copy("Continue with Kakao")}
             >
+              {lastUsedBadge("kakao")}
               <span className={styles.kakaoIcon}>
                 <KakaoIcon />
               </span>
@@ -293,6 +303,7 @@ function LoginForm() {
               aria-label={_copy("Continue with Apple")}
               className={styles.socialWide}
             >
+              {lastUsedBadge("apple")}
               <AppleIcon />
               <span><UiText text={"Continue with Apple"} /></span>
             </button>

@@ -698,3 +698,25 @@
     transition: none;
   }
 }
+
+/* "Last used": the way this device signed in last time, on the corner of its button. */
+.submitButton,
+.socialRow button {
+  position: relative;
+}
+
+.lastUsed {
+  position: absolute;
+  top: -9px;
+  right: 12px;
+  padding: 2px 8px;
+  border: 1px solid rgba(149, 214, 250, 0.72);
+  border-radius: 999px;
+  background: #07111b;
+  color: #bfe6ff;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+}

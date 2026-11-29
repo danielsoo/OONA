@@ -29,6 +29,7 @@ import { hasUserProfile, saveUserProfile } from "@/lib/userProfile";
 import { routeAfterAuth } from "@/lib/postAuthRoute";
 import { DEMO_ME, isDemoVisit, leaveDemo } from "@/lib/demo-flags";
 import type { SocialProviderKey } from "@/lib/authProviders";
+import { saveLastSignIn } from "@/lib/lastSignInStore";
 import type { SignupProfile } from "@/types/user";
 
 interface AuthContextType {
@@ -171,11 +172,13 @@ async function loginWithExistingProvider(conflict: AccountConflictState): Promis
   if (existing === "google") {
     const { user: signedIn } = await signInWithPopup(auth, googleProvider);
     rememberSocialProvider("google");
+    saveLastSignIn("google");
     return signedIn;
   }
 
   const { user: signedIn } = await signInWithPopup(auth, appleProvider);
   rememberSocialProvider("apple");
+  saveLastSignIn("apple");
   return signedIn;
 }
 
@@ -223,6 +226,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const authProvider = provider === "apple" ? appleProvider : googleProvider;
       try {
         const { user: signedIn } = await signInWithPopup(auth, authProvider);
+        saveLastSignIn(provider);
         return signedIn;
       } catch (err) {
         const conflict = parseOAuthConflictError(err, provider, remember);
@@ -273,6 +277,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       rememberSocialProvider(snapshot.attemptedProvider);
+      saveLastSignIn(snapshot.attemptedProvider);
       await signedIn.reload();
       const current = auth.currentUser;
       if (!current) throw new Error("로그인에 실패했습니다.");
@@ -293,6 +298,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await signOut(auth);
       throw new Error(EMAIL_NOT_VERIFIED);
     }
+    saveLastSignIn("email");
   };
 
   const resumeEmailSignup = async (
@@ -382,6 +388,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 return;
               }
               rememberSocialProvider("kakao");
+              saveLastSignIn("kakao");
               const current = auth.currentUser;
               if (!current) throw new Error("로그인에 실패했습니다.");
               resolve(current);
