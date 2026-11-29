@@ -8,6 +8,7 @@ import { sendPasswordResetEmail, type User } from "firebase/auth";
 import { EMAIL_NOT_VERIFIED, useAuth, isAuthAccountConflict } from "@/context/AuthContext";
 import { useTranslations } from "@/context/LocaleContext";
 import KakaoScript from "@/components/auth/KakaoScript";
+import { AppleIcon } from "@/components/auth/AppleIcon";
 import { GoogleIcon } from "@/components/auth/GoogleIcon";
 import { KakaoIcon } from "@/components/auth/KakaoIcon";
 import { PasswordInput } from "@/components/auth/PasswordInput";
@@ -50,7 +51,7 @@ function MailIcon() {
 
 function LoginForm() {
   const _copy = useUiCopy();
-  const { loginWithEmail, loginWithGoogle, loginWithKakao } = useAuth();
+  const { loginWithEmail, loginWithGoogle, loginWithApple, loginWithKakao } = useAuth();
   const { t } = useTranslations();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -284,6 +285,16 @@ function LoginForm() {
                 <KakaoIcon />
               </span>
               <span><UiText text={"Continue with Kakao"} /></span>
+            </button>
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => void runSocial("apple", () => loginWithApple(rememberMe))}
+              aria-label={_copy("Continue with Apple")}
+              className={styles.socialWide}
+            >
+              <AppleIcon />
+              <span><UiText text={"Continue with Apple"} /></span>
             </button>
           </div>
 

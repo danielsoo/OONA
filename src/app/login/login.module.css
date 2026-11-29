@@ -373,6 +373,11 @@
   transition: border-color 180ms ease, background 180ms ease;
 }
 
+/* Apple under Google and Kakao, the full width of the row. */
+.socialRow .socialWide {
+  grid-column: 1 / -1;
+}
+
 .socialRow button:hover:not(:disabled) {
   border-color: rgba(149, 214, 250, 0.72);
   background: rgba(40, 113, 153, 0.1);
