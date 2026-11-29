@@ -76,6 +76,11 @@ Apple 팝업에 **`invalid_client`** → Firebase에 넣은 **Services ID**가 A
 
 Firebase **Authorized domains**에 `xiio.vercel.app` 추가 (Apple `invalid_client`와는 별개이나 로그인 완료 후 필요).
 
+## iOS 앱 (OONA, `com.younsoopark.oona`)
+
+- Firebase XIIO 프로젝트에 iOS 앱 "OONA iOS" 등록. Google 로그인 iOS client ID · URL scheme(REVERSED_CLIENT_ID) · Web client ID는 공개 식별자라 `mobile/src/lib/config.ts`, `mobile/app.config.ts`에 기본값으로 들어 있음.
+- Sign in with Apple: Apple Developer Keys에 앱 전용 키 "OONA iOS"(Primary App ID `com.younsoopark.oona`)를 만들어 Firebase → Authentication → Apple의 OAuth code flow(Team ID `2BSLQK488X`, Key ID, .p8)에 등록. 웹용 키 `C8UXZ9L5KG`(com.xiio.app)는 그대로 둔다.
+
 ## 동일 이메일 (Google · Apple · 카카오)
 
 같은 이메일로 **다른 소셜 로그인**을 시도하면 자동 통합하지 않고 **선택 다이얼로그**가 뜹니다.
